@@ -45,3 +45,31 @@ Asphalt reads real through imperfection and light, not through a mirror.
   - Lights reflect as long streaks.
 
 Not yet tested. A one-shot edit of the road only, on `2eHrakxx…`, would cost about 35 credits.
+
+## Test — option 2 (damp, not flooded), 2026-11-29
+
+A road-only edit of `2eHrakxx…` on Seedream 5 Pro 2K. Result: `PDVgeBzW…`. Cost 35 credits; balance 387.
+
+**What changed:**
+- The large mirror puddle is gone.
+- The road is damp with a satin sheen, and the aggregate is visible.
+- Grit and leaves sit along the kerb.
+- Two small puddles in the bottom right reflect darker and softer.
+- The lanterns reflect as long amber streaks.
+- **Above the kerb nothing moved.** The camera held this time: telling the model to change only the road worked.
+
+**Overdone:**
+- Hairline cracks across the asphalt. "Patches and seams" was read as an old, cracked road, which is wrong for a new luxury street.
+- The amber streaks are a little strong for a golden hour that still has daylight.
+
+**Trade-off:** realism up — the road no longer gives the render away. But the dramatic mirror image of the villa is gone. The owner decides which matters more.
+
+| | مطابقة التصميم | الواقعية | الفخامة |
+|---|---|---|---|
+| Before | 8.5 | 7.5 (the road is the giveaway) | 7.5 |
+| Damp road | 8.5 | 8.5 | 7.5 |
+
+**Wording fixes if retested:**
+- Replace "a few soft patches and seams" with "smooth, well-kept asphalt with only a faint repaired seam; no cracks".
+- Add "the lantern streaks are soft and faint, the sun still being up".
+- Optionally keep one medium puddle in front of the villa for the mirror image.
