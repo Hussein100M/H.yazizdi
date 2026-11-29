@@ -37,11 +37,11 @@ Talk to the owner in short Arabic (Gulf dialect is fine). Files: English, Arabic
 6. **The owner's note is the strongest signal.** A pattern the owner names in their note scores 2; one only observed scores 1.
 7. **Credits:** tests follow the pipeline and weekly cap in `benchmark/README.md` (≤ 350 OpenArt credits a week, ≤ 1050 for the month); check the balance and quote each job with `openart_model_cost` before running, and report credits used and the balance left.
 8. **Never invent.** If a step can't run (no new refs, connector missing, network blocked, no credits), say so in one line and skip that step. No mocked results.
-9. **Gmail:** read only the image emails the owner sends to themselves from 2026-11-23 on (the query in Daily run step 1); the only change made there is the `ref-done` label (id `Label_2`). Never send, delete or forward email.
+9. **Gmail:** read only the image emails the owner sends from their two addresses from 2026-11-23 on (the query in Daily run step 1); the only change made there is the `ref-done` label (id `Label_2`). Never send, delete or forward email.
 
 ## Daily run (every morning, ~06:40 Riyadh time)
 
-1. **Collect.** Gmail `search_threads` with `from:me to:me has:attachment (filename:png OR filename:jpg OR filename:jpeg OR filename:heic OR filename:webp) after:2026/11/23 -label:ref-done` — every image email the owner sends themselves, whatever the subject (the first one came without `#ref`). For each thread, `get_thread`, then `download_gmail_attachment` for each image, and sort by subject:
+1. **Collect.** Gmail `search_threads` with `(from:me OR from:h.r.h.alyazeedi@gmail.com OR from:hrhalyazeedi@gmail.com) has:attachment after:2026/11/23 -label:ref-done` — every image email the owner sends, from their main address or their second one, whatever the subject (the first one came without `#ref`). The second address must be spelled both ways: Gmail matched the dotted spelling only. Before reporting "nothing new", also run `has:attachment after:<3 days ago> in:anywhere -label:ref-done` and look for anything the owner sent from another address; a missed email on 2026-11-26 went unseen for three runs. For each thread, `get_thread`, then `download_gmail_attachment` for each image, and sort by subject:
    - `#bench` → `benchmark/images/B<n>.<ext>`, and add a row to the registry in `benchmark/README.md`.
    - `#test` → `benchmark/runs/week-N/`; score them as in the weekly run, step 4.
    - anything else is a reference → `research/inbox/YYYY-MM-DD/NN.<ext>`; keep the email body (the owner's note) with it. Instagram screenshots show the source account at the top; read it from there when the note doesn't name it. Slides of one carousel count as one source.
