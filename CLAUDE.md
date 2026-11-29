@@ -73,7 +73,7 @@ Write `research/FINAL.md`: the luxury guide (adopted rules by slot with their be
 - OpenArt: reconnected on 2026-11-23 to the owner's paid account (Starter, 1411 credits). The connector reloaded inside this same session, so the scheduled task stays here. Tests go in project "احلام الشرق" (`x6v3Oftgh079X5YV5p0e`), folder "احلام الشرق" (`jYhSsB4mq00Azn7ebBva`).
 - Network: uploads go through `storage.googleapis.com` (reachable); results download from `cdn.openart.ai` (added to the Default environment's allowed hosts on 2026-11-23).
 - The owner's own production (folder "فيلا الملكي" in Personal Project): materials pass on Seedream 5 Pro at 2K, images referred to as `@id` in the prompt, sometimes a third image as a material sample (e.g. the stone), "calm and still, no people and no vehicles" in some shots. The test pipeline mirrors this.
-- OpenArt balance: 574 credits on 2026-11-29 (down from 1411 — the owner uses the same account for their own work). The 1050 monthly test cap no longer fits; keep tests small and tell the owner the balance before each run.
+- OpenArt balance: 457 credits after the trial on 2026-11-29 (a Seedream 5 Pro 2K job with 3 references is quoted at 64 but was charged 39). It was 574 before the trial (down from 1411 — the owner uses the same account for their own work). The 1050 monthly test cap no longer fits; keep tests small and tell the owner the balance before each run.
 - Nim: 0 credits.
 - Benchmark images: none yet (the owner sends them with subject `#bench`).
 - People: learn from the owner's references, per project type; until then the skill's current rule (smart-casual and modest) stands. In their own Hijazi-villa production the owner writes "a man in a white thobe and a woman in a black abaya".
