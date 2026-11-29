@@ -58,6 +58,7 @@ The tool is not asked: the notes name Nano Banana Pro, or Nano Banana 2.1 with T
 - **Grade** — read from the reference and written in B in words ("muted warm greige, creamy highlights, softly lifted shadows, low saturation, gentle filmic contrast"), since the reference image goes into A only.
 - **Plants** — the clay keeps trees and plants as white forms in their places; B makes them real ones of the kind seen in Image 2, same size and position. More planting, cars or styling belong to a later pass (Hand-off).
 - **Deliverable** — "for a luxury real-estate brochure" for homes, "for an architecture magazine feature" for public and cultural buildings, or the user's own use; the model's planning step uses it to choose the finish.
+- **Render library** — read `references/render-library.md` and apply its adopted general rules, and those under this project's type, to the slots they name, inside the sentences above; the user's words, the attached images and the rules above come first, and nothing there adds an element the design lacks. After the photograph passes review, offer its scene pass (section S) in one line.
 - **Fixes** (after a result) — every drifted detail by element and position, written as its state in Image 2. Up to about four changes share a pass, the building before the site. An addition that improves the picture, such as a foreground frame of leaves, is the user's call before it is taken out.
 - **Finish** — grain, vignette and highlight roll-off are Camera Raw sliders, with no re-render.
 - Every default used goes under الافتراضات.
