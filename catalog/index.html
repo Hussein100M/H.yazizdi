@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كتالوج أبو نواف للمفروشات والديكورات</title>
+<meta name="description" content="كتالوج تفاعلي — اختر لون القماش وشاهد الكنبة بلونك المفضل، واطلب مباشرة عبر واتساب.">
+<meta name="theme-color" content="#0f1a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1a2b; --ink-2:#1b2a40; --paper:#f7f3ec; --card:#ffffff;
+    --accent:#e0862b; --accent-2:#c96f17; --muted:#6b7280; --line:#e7e0d4;
+    --wa:#1fa855; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+  /* ---------- header ---------- */
+  .hero{background:radial-gradient(1200px 400px at 80% -10%,#24395a 0%,transparent 60%),var(--ink);color:#fff;padding:28px 20px 34px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--accent),#f3b35f,var(--accent))}
+  .wrap{max-width:1180px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{width:58px;height:58px;flex:none;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .mark span{display:grid;place-items:center;width:38px;height:38px;transform:rotate(45deg);border:2px solid var(--accent);border-radius:6px}
+  .mark b{transform:rotate(-45deg);font-size:13px;letter-spacing:.5px;color:var(--ink);font-weight:800}
+  .brand h1{font-size:clamp(22px,4.6vw,34px);font-weight:800;line-height:1.25}
+  .brand p{color:#c9d3e3;font-size:clamp(14px,2.8vw,17px)}
+  .hero-text{margin-top:22px;max-width:640px}
+  .hero-text h2{font-size:clamp(20px,4vw,28px);font-weight:700}
+  .hero-text h2 em{font-style:normal;color:#f3b35f}
+  .hero-text p{color:#c9d3e3;margin-top:6px;font-size:15px}
+  .how{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .how div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-size:14px;color:#e8edf5}
+  .how b{color:#f3b35f;margin-inline-end:6px}
+
+  /* ---------- filter bar ---------- */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(247,243,236,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
+  .bar .wrap::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:500;font-size:15px;transition:.2s}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ---------- grid ---------- */
+  main{padding:22px 20px 40px}
+  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(15,26,43,.06),0 10px 30px -12px rgba(15,26,43,.18);display:flex;flex-direction:column}
+  .card[hidden]{display:none}
+  .photo{position:relative;background:#e9e4da;aspect-ratio:var(--ar,4/3);overflow:hidden;cursor:zoom-in}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+  .photo img.next{opacity:0}
+  .badge{position:absolute;top:12px;inset-inline-start:12px;background:rgba(15,26,43,.82);color:#fff;font-size:13px;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;z-index:2}
+  .badge i{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;display:inline-block}
+  .zoom{position:absolute;bottom:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .title{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .title h3{font-size:20px;font-weight:800}
+  .tag{font-size:12.5px;color:var(--accent-2);background:#fcefe1;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .desc{color:var(--muted);font-size:14.5px}
+  .label{font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+  .label span{font-weight:500;color:var(--muted)}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .sw{width:38px;height:38px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s}
+  .sw::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 55%)}
+  .sw:hover{transform:scale(1.08)}
+  .sw[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+  .sw:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .note{font-size:12.5px;color:var(--muted)}
+  .order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--wa);color:#fff;font-weight:700;font-size:16px;padding:12px 16px;border-radius:12px;text-decoration:none;transition:background .2s}
+  .order:hover{background:#178c46}
+  .order svg{width:22px;height:22px}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--ink);color:#d7deea;padding:30px 20px calc(30px + env(safe-area-inset-bottom))}
+  footer .wrap{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  footer h4{color:#fff;font-size:17px;margin-bottom:6px}
+  footer a{color:#f3b35f;text-decoration:none}
+  .copy{max-width:1180px;margin:22px auto 0;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;font-size:13px;color:#8c99ae}
+
+  .fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-start:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(31,168,85,.45)}
+  .fab svg{width:30px;height:30px}
+
+  /* ---------- lightbox ---------- */
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+  .lb.open{display:flex}
+  .lb img{max-width:100%;max-height:calc(100vh - 170px);border-radius:10px;object-fit:contain}
+  .lb .swatches{justify-content:center}
+  .lb .sw[aria-checked="true"]{box-shadow:0 0 0 2px #0b1220,0 0 0 4px var(--accent)}
+  .lb-cap{color:#fff;font-weight:700;font-size:17px;text-align:center}
+  .lb-cap span{display:block;color:#aab6c8;font-weight:500;font-size:14px}
+  .lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:44px}
+
+  @media (max-width:380px){.grid{grid-template-columns:1fr}.sw{width:34px;height:34px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><span><b>ANF</b></span></div>
+      <div>
+        <h1>أبو نواف للمفروشات والديكورات</h1>
+        <p>مجالس عربية · ستائر · كنب</p>
+      </div>
+    </div>
+    <div class="hero-text">
+      <h2>اختر الموديل، <em>وجرّب اللون</em> قبل ما تطلب</h2>
+      <p>اضغط على دوائر الألوان تحت كل قطعة لتشوفها بقماش مختلف، وإذا عجبتك اطلبها بضغطة واحدة عبر واتساب.</p>
+      <div class="how">
+        <div><b>١</b>اختر القطعة</div>
+        <div><b>٢</b>جرّب الألوان</div>
+        <div><b>٣</b>اطلب عبر واتساب</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="التصنيفات">
+  <div class="wrap" id="filters"></div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>أبو نواف للمفروشات والديكورات</h4>
+      <p>تفصيل كنب ومجالس عربية وستائر حسب الطلب، بالمقاس والقماش واللون اللي تختاره.</p>
+    </div>
+    <div>
+      <h4>تواصل معنا</h4>
+      <p>واتساب / اتصال: <a href="tel:+967778551296" dir="ltr">778 551 296</a></p>
+      <p><a id="wa-footer" href="#">راسلنا على واتساب ←</a></p>
+    </div>
+    <div>
+      <h4>العنوان</h4>
+      <p>عدن – المنصورة – مقابل محطة الرضا</p>
+    </div>
+  </div>
+  <p class="copy">الألوان المعروضة تقريبية للتوضيح، وقد يختلف اللون الفعلي حسب نوع القماش والإضاءة. اسألنا عن عينات الأقمشة المتوفرة.</p>
+</footer>
+
+<a class="fab" id="wa-fab" href="#" aria-label="تواصل عبر واتساب" target="_blank" rel="noopener">
+  <svg viewBox="0 0 32 32" fill="#fff" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.2 1.2-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.6 4.8 10.6 10.6S21.9 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <button class="lb-close" id="lb-close" aria-label="إغلاق">×</button>
+  <img id="lb-img" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+  <div class="swatches" id="lb-sw" role="radiogroup" aria-label="لون القماش"></div>
+</div>
+
+<script>
+/* ================== إعدادات المحل — عدّل هنا ================== */
+const SHOP = {
+  name: "أبو نواف للمفروشات والديكورات",
+  whatsapp: "967778551296"          // رقم واتساب بالصيغة الدولية بدون + أو أصفار
+};
+
+/* الألوان المتاحة: الاسم الظاهر + لون الدائرة */
+const COLORS = {
+  original: null,                    // يُعرّف لكل منتج (لونه الأصلي)
+  charcoal: {name:"رمادي فحمي",   hex:"#45484d"},
+  navy:     {name:"كحلي",         hex:"#1e2b42"},
+  olive:    {name:"زيتي",         hex:"#5f6a45"},
+  petrol:   {name:"أزرق بترولي",  hex:"#2d5c60"},
+  burgundy: {name:"عنّابي",       hex:"#6a2632"},
+  mocha:    {name:"موكا",         hex:"#7b5d4a"},
+  sand:     {name:"رملي فاتح",    hex:"#cbbca1"},
+  silver:   {name:"رمادي فضي",    hex:"#b8b8b5"},
+  mustard:  {name:"خردلي",        hex:"#a07a2c"},
+  rose:     {name:"وردي باودر",   hex:"#c49c94"},
+  green:    {name:"أخضر رمادي",   hex:"#5d6a5e"}
+};
+
+/* المنتجات: لإضافة منتج جديد انسخ عنصراً وعدّل البيانات وأسماء الصور */
+const PRODUCTS = [
+  {
+    id:"green", name:"ركنة زاوية — موديل ليان", category:"ركنات زاوية", tag:"قماش شانيل",
+    desc:"ركنة زاوية مودرن بقماش شانيل ناعم وظهر عريض مريح، مع مخدات ديكور.",
+    original:{name:"أخضر زيتي رمادي", hex:"#5b6359"},
+    colors:["original","charcoal","navy","sand","burgundy","petrol","mocha"], ar:"3/4"
+  },
+  {
+    id:"beige", name:"كنبة مودرن — موديل نوفا", category:"كنب", tag:"قماش كتان",
+    desc:"كنبة بخطوط مستقيمة وقماش كتان مع بايبنق على الحواف، وأرجل خشب مائلة.",
+    original:{name:"بيج رمادي", hex:"#a89d91"},
+    colors:["original","charcoal","navy","olive","burgundy","petrol","mustard"], ar:"1080/966"
+  },
+  {
+    id:"cream", name:"كنبة ظهر مقلّم — موديل رويال", category:"ركنات زاوية", tag:"أرجل ذهبية",
+    desc:"ركنة بظهر مقلّم عمودي وقماش مخملي فاتح، وأرجل معدنية ذهبية.",
+    original:{name:"كريمي", hex:"#d9d1c3"},
+    colors:["original","silver","navy","green","mocha","rose","petrol"], ar:"4/3"
+  }
+];
+/* ============================================================== */
+
+const waLink = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
+const colorOf = (p,key) => key==="original" ? p.original : COLORS[key];
+const imgOf = (p,key) => `images/${p.id}-${key}.jpg`;
+const WA_ICON = document.querySelector(".fab svg").outerHTML;
+
+document.getElementById("wa-fab").href = waLink(`السلام عليكم، شفت كتالوج ${SHOP.name} وحاب أستفسر.`);
+document.getElementById("wa-footer").href = document.getElementById("wa-fab").href;
+document.getElementById("wa-footer").target = "_blank";
+
+/* ---------- filters ---------- */
+const cats = ["الكل", ...new Set(PRODUCTS.map(p=>p.category))];
+const filters = document.getElementById("filters");
+cats.forEach((c,i)=>{
+  const b=document.createElement("button");
+  b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed", i===0);
+  b.onclick=()=>{
+    filters.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===b));
+    document.querySelectorAll(".card").forEach(card=>card.hidden = c!=="الكل" && card.dataset.cat!==c);
+  };
+  filters.appendChild(b);
+});
+
+/* ---------- cards ---------- */
+const state = {};
+const grid = document.getElementById("grid");
+
+function swatchButtons(p, container, onPick){
+  container.innerHTML="";
+  p.colors.forEach(key=>{
+    const c=colorOf(p,key), b=document.createElement("button");
+    b.className="sw"; b.style.background=c.hex; b.title=c.name;
+    b.setAttribute("role","radio"); b.setAttribute("aria-label",c.name);
+    b.setAttribute("aria-checked", state[p.id]===key);
+    b.onclick=()=>onPick(key);
+    b.onpointerenter=()=>{ new Image().src=imgOf(p,key); };
+    container.appendChild(b);
+  });
+}
+
+function crossfade(imgBox, src){
+  const cur=imgBox.querySelector("img:not(.next)");
+  if(cur.getAttribute("src")===src) return;
+  const nxt=document.createElement("img");
+  nxt.className="next"; nxt.alt=cur.alt; nxt.src=src;
+  imgBox.insertBefore(nxt, imgBox.querySelector(".badge"));
+  const show=()=>{ requestAnimationFrame(()=>nxt.classList.remove("next")); setTimeout(()=>cur.remove(),380); };
+  nxt.decode ? nxt.decode().then(show).catch(show) : (nxt.onload=show);
+}
+
+PRODUCTS.forEach(p=>{
+  state[p.id]="original";
+  const card=document.createElement("article");
+  card.className="card"; card.dataset.cat=p.category;
+  card.innerHTML=`
+    <div class="photo" style="--ar:${p.ar}">
+      <img src="${imgOf(p,"original")}" alt="${p.name}" loading="lazy">
+      <div class="badge"><i></i><span></span></div>
+      <div class="zoom" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f1a2b" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></div>
+    </div>
+    <div class="body">
+      <div class="title"><h3>${p.name}</h3><span class="tag">${p.tag}</span></div>
+      <p class="desc">${p.desc}</p>
+      <div class="label">لون القماش <span class="cname"></span></div>
+      <div class="swatches" role="radiogroup" aria-label="لون القماش"></div>
+      <p class="note">* تغيير اللون يشمل قماش الكنبة، ولون المخدات يُختار معك عند الطلب.</p>
+      <a class="order" target="_blank" rel="noopener">${WA_ICON}<span>اطلب هذا اللون عبر واتساب</span></a>
+    </div>`;
+  grid.appendChild(card);
+
+  const photo=card.querySelector(".photo"), sw=card.querySelector(".swatches");
+  const render=()=>{
+    const key=state[p.id], c=colorOf(p,key);
+    crossfade(photo, imgOf(p,key));
+    card.querySelector(".badge i").style.background=c.hex;
+    card.querySelector(".badge span").textContent=c.name + (key==="original"?" (الأصلي)":"");
+    card.querySelector(".cname").textContent=c.name;
+    sw.querySelectorAll(".sw").forEach((b,i)=>b.setAttribute("aria-checked", p.colors[i]===key));
+    card.querySelector(".order").href=waLink(
+      `السلام عليكم، أبغى أطلب من كتالوج ${SHOP.name}:\n• الموديل: ${p.name}\n• اللون: ${c.name}\nأرجو إفادتي بالسعر والمقاسات المتوفرة.`);
+  };
+  p.card=card; card.render=render;
+  swatchButtons(p, sw, key=>{ state[p.id]=key; render(); });
+  photo.onclick=()=>openLB(p);
+  render();
+});
+
+/* ---------- lightbox ---------- */
+const lb=document.getElementById("lb"), lbImg=document.getElementById("lb-img"),
+      lbCap=document.getElementById("lb-cap"), lbSw=document.getElementById("lb-sw");
+let lbProduct=null;
+function lbRender(){
+  const p=lbProduct, key=state[p.id], c=colorOf(p,key);
+  lbImg.src=imgOf(p,key); lbImg.alt=`${p.name} — ${c.name}`;
+  lbCap.innerHTML=`${p.name}<span>${c.name}</span>`;
+  lbSw.querySelectorAll(".sw").forEach((b,i)=>b.setAttribute("aria-checked", p.colors[i]===key));
+}
+function openLB(p){
+  lbProduct=p;
+  swatchButtons(p, lbSw, key=>{
+    state[p.id]=key; lbRender();
+    p.card.render();
+  });
+  lbRender(); lb.classList.add("open"); document.body.style.overflow="hidden";
+  document.getElementById("lb-close").focus();
+}
+function closeLB(){ lb.classList.remove("open"); document.body.style.overflow=""; }
+document.getElementById("lb-close").onclick=closeLB;
+lb.onclick=e=>{ if(e.target===lb) closeLB(); };
+addEventListener("keydown",e=>{ if(e.key==="Escape") closeLB(); });
+</script>
+</body>
+</html>
