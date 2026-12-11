@@ -34,6 +34,11 @@ im=cv2.imread(f"{S}/work/green.png"); L,a,b=lab_of(im)
 region=poly(im.shape,[P([(0,700),(100,673),(250,650),(350,634),(440,634),(500,652),(600,695),(650,716),(690,736),(745,734),(800,712),(860,692),(920,656),(1000,640),(1200,630),
    (1200,1500),(1100,1435),(1000,1372),(900,1300),(800,1240),(790,1180),(540,1205),(520,1240),(400,1305),(250,1390),(150,1450),(0,1535)])])
 fab=(L>3)&(L<80)&(a>-16)&(a<3)&(b>-3)&(b<13)
+# wider outline for the back top (curtain side) and the base bottom (floor side); only dark fabric counts in the extra band
+wide=poly(im.shape,[P([(0,700),(100,673),(250,650),(350,630),(440,628),(500,638),(600,664),(650,688),(690,710),(745,720),(800,708),(860,688),(920,656),(1000,640),(1200,630),
+   (1200,1518),(1100,1452),(1000,1388),(900,1316),(800,1250),(790,1180),(540,1205),(520,1240),(400,1320),(250,1407),(150,1468),(0,1555)])])
+fab&=region|(L<60)
+region=wide
 band=np.zeros(im.shape[:2],bool); band[:720,880:]=True      # back top under the blue mirror panel
 fab&=~band|((b>3.5)&(L<78))
 m=region&fab
@@ -66,7 +71,7 @@ pres["green"]=cream_px&~tab_px
 # ---------------- beige ----------------
 im=cv2.imread(f"{S}/work/beige.png"); L,a,b=lab_of(im); sd=localstd(L)
 s=0.8333
-sofa=poly(im.shape,[P([(218,95),(740,90),(745,100),(752,92),(900,90),(900,716),(55,716),(50,470),(58,455),(70,265),(90,245),(200,245),(218,255)],s)])
+sofa=poly(im.shape,[P([(218,95),(740,90),(745,100),(752,92),(900,90),(900,716),(55,716),(50,470),(58,462),(72,458),(71,265),(92,245),(200,245),(218,255)],s)])
 pill=poly(im.shape,[P([(220,222),(260,233),(300,248),(345,275),(372,282),(395,255),(425,225),(450,208),(472,204),(530,218),(560,224),(600,270),(645,240),(697,202),(700,215),(765,240),(830,268),(870,240),(903,203),(952,330),(1003,462),(870,492),(745,527),(740,503),(680,500),(600,503),(540,508),(482,518),(470,500),(400,507),(300,518),(250,528),(240,300)]),
                     P([(1012,287),(1080,282),(1080,502),(1022,500)])])
 ch=np.hypot(a-4.3,b-10.5)
@@ -107,6 +112,15 @@ fab=(ch<11)&(L>25)
 m=biggest(closem(sofa&fab,5)); m=fill_holes(m)&sofa
 other=sofa&((ch>14)|(L<22)); other=closem(openm(other,3),5)
 res["cream"]=m&~other
+# the plain wall above the channelled back has the same colour as the fabric but no texture: remove it
+mu9=cv2.blur(L,(9,9)); sd9=np.sqrt(np.maximum(cv2.blur(L*L,(9,9))-mu9*mu9,0))
+yy=np.arange(im.shape[0])[:,None]
+smooth=openm((sd9<0.9)&(yy<380),5)
+n_,lab_,st_,_=cv2.connectedComponentsWithStats(smooth.astype(np.uint8)); wall=np.zeros_like(smooth)
+for i in range(1,n_):
+    if st_[i,1]<200 and st_[i,4]>2000: wall|=lab_==i           # big smooth areas reaching the top = wall
+wall=cv2.dilate(wall.astype(np.uint8),np.ones((3,3),np.uint8))>0
+res["cream"]&=~wall
 opoly=poly(im.shape,[P([(47,270),(150,232),(205,228),(228,300),(232,520),(215,565),(47,585)]),
                      P([(1345,320),(1440,340),(1470,355),(1470,560),(1425,556),(1395,470)]),
                      P([(47,820),(135,832),(200,872),(270,920),(335,958),(372,1050),(47,1050)])])
