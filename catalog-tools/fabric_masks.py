@@ -1,4 +1,6 @@
-import cv2, numpy as np, sys
+import cv2, numpy as np, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from refine import grabcut_refine
 S=sys.argv[1]
 def P(pts,s=1.0): return np.array([[int(x/s),int(y/s)] for x,y in pts],np.int32)
 def poly(shape,polys):
@@ -29,23 +31,29 @@ def closem(m,k): return cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.o
 res={}; pres={}
 # ---------------- green ----------------
 im=cv2.imread(f"{S}/work/green.png"); L,a,b=lab_of(im)
-region=poly(im.shape,[P([(0,700),(100,673),(250,650),(350,634),(440,634),(500,652),(600,695),(650,716),(690,736),(745,734),(800,712),(860,692),(920,664),(1000,656),(1200,652),
+region=poly(im.shape,[P([(0,700),(100,673),(250,650),(350,634),(440,634),(500,652),(600,695),(650,716),(690,736),(745,734),(800,712),(860,692),(920,656),(1000,640),(1200,630),
    (1200,1500),(1100,1435),(1000,1372),(900,1300),(800,1240),(790,1180),(540,1205),(520,1240),(400,1305),(250,1390),(150,1450),(0,1535)])])
 fab=(L>3)&(L<80)&(a>-16)&(a<3)&(b>-3)&(b<13)
+band=np.zeros(im.shape[:2],bool); band[:720,880:]=True      # back top under the blue mirror panel
+fab&=~band|((b>3.5)&(L<78))
 m=region&fab
 m=closem(openm(m,3),7); m=biggest(m); m=fill_holes(m)&region
-creams=poly(im.shape,[P([(0,752),(192,732),(262,958),(200,990),(0,1002)]),P([(298,652),(527,652),(534,888),(392,878),(380,702),(303,702)]),P([(912,690),(960,704),(1030,712),(1100,716),(1150,714),(1152,747),(1042,744),(1037,928),(870,928),(893,800)])])
-cr=creams&((L>62)|((L>46)&(a>-2.0))|((L>28)&(b>6.2)))
-cr=closem(openm(cr,3),9)
-cr=fill_holes(cr)&creams
-cream_px=biggest(cr,0.001)
-mid=poly(im.shape,[P([(399,650),(530,650),(536,890),(399,880)])])
-cm=(cream_px&mid).astype(np.uint8)
-cm=cv2.morphologyEx(cm,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(31,31)))>0
-cm=fill_holes(cm)&mid
-cream_px|=cm
+gpolys=[[(0,748),(196,730),(268,960),(203,994),(0,1006)],
+        [(300,652),(528,652),(536,888),(396,878),(384,702),(300,702)],
+        [(908,684),(1156,700),(1154,748),(1043,744),(1039,930),(868,930),(890,800)]]
+cfg=(L>68)&(b>3); cbg=(a<-2.8)&(b<4.5)&(L<55)
+mu_=cv2.blur(L,(7,7)); gsd=np.sqrt(np.maximum(cv2.blur(L*L,(7,7))-mu_*mu_,0))
+cream_px=np.zeros(im.shape[:2],bool)
+for pts in gpolys:
+    pm=poly(im.shape,[P(pts)])
+    gc=grabcut_refine(im,pm,cfg,cbg,ring=14)
+    near=cv2.dilate(gc.astype(np.uint8),np.ones((9,9),np.uint8))>0
+    smooth=(gsd<2.8)&(b>5)&pm          # shaded satin: smooth and warmer than the chenille
+    one=gc|openm(near&pm&(L>58)&(b>2)&(a>-2.5),3)|openm(near&smooth,3)
+    cream_px|=fill_holes(closem(one,5))
+cream_px=openm(cream_px,3)
 table=poly(im.shape,[P([(600,850),(745,850),(760,925),(800,960),(800,1060),(720,1075),(705,1140),(795,1140),(795,1372),(533,1372),(533,1140),(635,1140),(640,1075),(555,1060),(550,960),(600,925)])])
-tab_px=table&((a>0.5)|(L>62)|(b>12)|(L<9))
+tab_px=table&((a>0.5)|(L>62)|(b>12))
 tab_px=closem(openm(tab_px,3),11)&table
 items=poly(im.shape,[P([(598,848),(748,848),(752,1010),(598,1010)])])
 ell=np.zeros(im.shape[:2],np.uint8); cv2.ellipse(ell,(675,995),(122,72),0,0,360,255,-1)
@@ -65,22 +73,35 @@ ch=np.hypot(a-4.3,b-10.5)
 fab=(ch<12)&(L>15)
 m=sofa&fab&~pill
 m=biggest(closem(m,5)); m=fill_holes(m)&sofa&~pill
-# reclaim plain sofa fabric inside the pillow outlines (gaps between pillows)
-like=pill&(ch<7)&(sd<3.2)&(L>30)
-like=openm(like,5)
-grown=m.copy()
-for _ in range(40):
-    nxt=grown|(cv2.dilate(grown.astype(np.uint8),np.ones((3,3),np.uint8))>0)&like
-    if (nxt==grown).all(): break
-    grown=nxt
-logo=sofa&(np.hypot(a-4.3,b-10.5)>16)
-logo=closem(logo,3)
+mu=cv2.blur(L,(7,7)); sdv=np.sqrt(np.maximum(cv2.blur(L*L,(7,7))-mu*mu,0))
+bpolys=[[(220,222),(300,240),(380,232),(450,206),(478,205),(492,505),(252,530),(238,300)],
+        [(472,204),(560,224),(600,268),(645,240),(697,202),(742,505),(600,503),(482,518)],
+        [(697,202),(765,240),(830,268),(870,240),(905,202),(955,330),(1005,462),(870,492),(745,528)],
+        [(1012,287),(1080,282),(1080,502),(1022,500)]]
+pfg=(ch>9)|(sdv>7); pbg=(ch<6.5)&(sdv<2.6)&(L>12)
+pil=np.zeros(im.shape[:2],bool)
+yy=np.arange(im.shape[0])[:,None]
+seat=openm((yy>470)&(ch<7.5)&(sdv<3.5)&(L>55),3)        # the lit seat strip in front of the pillows
+for pts in bpolys: pil|=grabcut_refine(im,poly(im.shape,[P(pts)]),pfg,pbg,ring=12,bg_sure=seat)
+pil=fill_holes(closem(pil,5))   # also the shaded seams where two pillows overlap
+# pillow bottom = its dark contact-shadow line: per column, cut the pillow 2 px below the darkest pixel of its lowest 16 px
+Ls=cv2.GaussianBlur(L,(0,0),1.2); cut=np.zeros_like(pil)
+for x in range(pil.shape[1]):
+    ys=np.nonzero(pil[:,x])[0]
+    if len(ys)==0 or ys.max()<470: continue
+    y1=ys.max(); y0=max(y1-16,0); yd=y0+int(np.argmin(Ls[y0:y1+1,x]))
+    if Ls[y1,x]-Ls[yd,x]>12: cut[yd+2:y1+1,x]=True
+pil&=~cut
+sofa_all=sofa&(ch<14)&(L>12)
+sofa_all=fill_holes(biggest(closem(sofa_all|pil,5)))&sofa
+grown=sofa_all&~pil
+logo=closem(sofa&(np.hypot(a-4.3,b-10.5)>16),3)&~pil
 res["beige"]=grown&~logo
-pres["beige"]=pill&~grown&sofa
+pres["beige"]=pil      # not clipped to the sofa outline: the left pillow pokes out over the arm
 # ---------------- cream ----------------
 im=cv2.imread(f"{S}/work/cream.png"); L,a,b=lab_of(im)
 s=0.6
-sofa=poly(im.shape,[P([(28,95),(115,92),(180,105),(320,110),(560,120),(600,135),(700,140),(840,155),(880,160),(880,508),(720,508),(715,518),(250,522),(240,470),(290,520),(335,565),(385,628),(28,628)],s)])
+sofa=poly(im.shape,[P([(28,95),(115,92),(180,105),(320,110),(560,120),(600,135),(700,140),(840,155),(880,160),(880,520),(720,522),(715,532),(300,535),(335,565),(385,628),(28,628)],s)])
 ch=np.hypot(a-0.5,b-9.5)
 fab=(ch<11)&(L>25)
 m=biggest(closem(sofa&fab,5)); m=fill_holes(m)&sofa
@@ -89,9 +110,12 @@ res["cream"]=m&~other
 opoly=poly(im.shape,[P([(47,270),(150,232),(205,228),(228,300),(232,520),(215,565),(47,585)]),
                      P([(1345,320),(1440,340),(1470,355),(1470,560),(1425,556),(1395,470)]),
                      P([(47,820),(135,832),(200,872),(270,920),(335,958),(372,1050),(47,1050)])])
-org=opoly&~((ch<12)&(L>38))&(L>4)
-org=fill_holes(closem(openm(org,3),7))&opoly
-pres["cream"]=org&~res["cream"]
+org=np.zeros(im.shape[:2],bool)
+for pp in [[(47,270),(150,232),(205,228),(228,300),(232,520),(215,565),(47,585)],[(1345,320),(1440,340),(1470,355),(1470,560),(1425,556),(1395,470)],[(47,820),(135,832),(200,872),(270,920),(335,958),(372,1050),(47,1050)]]:
+    org|=grabcut_refine(im,poly(im.shape,[P(pp)]),(a>14)&(b>14),(ch<8)&(L>40),ring=10)
+org&=sofa
+pres["cream"]=org
+res["cream"]=res["cream"]&~org
 for n,m in pres.items():
     cv2.imwrite(f"{S}/work/{n}_pmask.png",(m*255).astype(np.uint8))
     im=cv2.imread(f"{S}/work/{n}.png"); ov=im.copy(); ov[m]=(0.45*ov[m]+[140,0,140]).astype(np.uint8)
