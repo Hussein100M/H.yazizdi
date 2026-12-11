@@ -1,0 +1,6 @@
+// Cloudflare Workers: serve the catalog folder as a static site
+{
+  "name": "abunawaf",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./catalog" }
+}

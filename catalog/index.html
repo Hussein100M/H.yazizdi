@@ -337,6 +337,11 @@ async function render(asset, sofa, pillow){
   return E.cache[key]=url;
 }
 
+/* the design link points at wherever the catalog is opened from (GitHub Pages, Cloudflare...), else SHOP.url */
+function siteUrl(){
+  const h=location.hostname;
+  return /^https?:$/.test(location.protocol) && h && !/claude|anthropic|usercontent/.test(h) ? location.origin+location.pathname : SHOP.url;
+}
 /* ---------- state ---------- */
 const state = PRODUCTS.map(p=>({fabric:p.original.fabric, code:null, pcode:null}));   // null = كما في الصورة
 function current(i){
@@ -440,7 +445,7 @@ PRODUCTS.forEach((p,i)=>{
 • قماش الكنبة: ${cur.sofaTxt}
 • المخدات: ${cur.pilTxt}
 صورة التصميم اللي اخترته:
-${SHOP.url}#${cur.hash}
+${siteUrl()}#${cur.hash}
 أرجو إفادتي بالسعر والمقاسات المتوفرة.`);
     crossfade(photo, await imageFor(i, photo));
     if (lbIndex===i) lbUpdate();
