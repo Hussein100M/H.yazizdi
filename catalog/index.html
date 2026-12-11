@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كتالوج أبو نواف للمفروشات والديكورات</title>
-<meta name="claude:search" content="An Arabic, right-to-left interactive catalog of sofas, corner sets and curtains. Visitors pick a fabric type, then a numbered fabric color, and the product photo is recolored live in the page; they can open a full-screen viewer, filter by category, and order the chosen model, fabric and color code through a prefilled WhatsApp message. Dark navy header with orange accents and white product cards; a fabric color configurator or product lookbook.">
+<meta name="claude:search" content="An Arabic, right-to-left interactive catalog of sofas and corner sets. Visitors pick a fabric type, a numbered sofa color and a separate pillow color, and the product photo is recolored live in the page; they can open a full-screen viewer, filter by category, and order the chosen design through a prefilled WhatsApp message that links back to it. Dark navy header with orange accents and white product cards; a fabric color configurator or product lookbook.">
 <meta name="description" content="كتالوج تفاعلي — اختر الخامة ورقم اللون وشاهد القطعة بلونك المفضل، واطلب مباشرة عبر واتساب.">
 <meta name="theme-color" content="#0f1a2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,16 +104,17 @@
   .fab svg{width:30px;height:30px}
 
   /* lightbox */
-  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));gap:12px;overflow-y:auto}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.95);display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));gap:12px;overflow-y:auto}
   .lb.open{display:flex}
-  .lb img{max-width:100%;max-height:calc(100vh - 290px);min-height:120px;border-radius:10px;object-fit:contain}
+  .lb img{max-width:100%;max-height:55vh;min-height:120px;border-radius:10px;object-fit:contain}
   .lb-cap{color:#fff;font-weight:700;font-size:17px;text-align:center}
   .lb-cap span{display:block;color:#aab6c8;font-weight:500;font-size:14px}
   .lb .fabrics{justify-content:center}
   .lb .fchip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
   .lb .fchip small{color:#aab6c8}
   .lb .fchip[aria-pressed="true"]{background:rgba(224,134,43,.18);border-color:var(--accent)}
-  .lb .swatches{width:min(100%,560px)}
+  .lb-pick{width:min(100%,560px);display:flex;flex-direction:column;gap:10px;color:#fff}
+  .lb .label span{color:#aab6c8}
   .lb .sw b{color:#e8edf5}
   .lb .sw[aria-checked="true"] i{box-shadow:0 0 0 2px #0b1220,0 0 0 4px var(--accent)}
   .lb-close{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:44px;z-index:2}
@@ -135,11 +136,11 @@
     </div>
     <div class="hero-text">
       <h2>اختر الموديل والخامة، <em>وجرّب اللون</em> قبل ما تطلب</h2>
-      <p>اختر نوع القماش، ثم اضغط على رقم اللون لتشوف القطعة به مباشرة، وإذا عجبتك اطلبها برقم اللون عبر واتساب.</p>
+      <p>اختر نوع القماش ولون الكنبة ولون المخدات، وشوف التصميم مباشرة على الصورة، وإذا عجبك اطلبه برسالة واتساب فيها رابط تصميمك.</p>
       <div class="how">
         <div><b>١</b>اختر القطعة</div>
         <div><b>٢</b>اختر الخامة</div>
-        <div><b>٣</b>جرّب رقم اللون</div>
+        <div><b>٣</b>لون الكنبة والمخدات</div>
         <div><b>٤</b>اطلب عبر واتساب</div>
       </div>
       <a class="hero-wa" id="wa-hero" target="_blank" rel="noopener"><span>تواصل معنا على واتساب</span></a>
@@ -185,20 +186,22 @@
   <button class="lb-close" id="lb-close" aria-label="إغلاق">×</button>
   <img id="lb-img" alt="">
   <div class="lb-cap" id="lb-cap"></div>
-  <div class="fabrics" id="lb-fab"></div>
-  <div class="swatches" id="lb-sw" role="radiogroup" aria-label="رقم اللون"></div>
+  <div class="lb-pick" id="lb-pick"></div>
 </div>
 
 <script src="assets/green.js"></script>
 <script src="assets/beige.js"></script>
 <script src="assets/cream.js"></script>
-<script src="assets/curtain.js"></script>
 <script>
 {
 /* ================== إعدادات المحل — عدّل هنا ================== */
-const SHOP = { name:"أبو نواف للمفروشات والديكورات", whatsapp:"967778551296" };
+const SHOP = {
+  name:"أبو نواف للمفروشات والديكورات",
+  whatsapp:"967778551296",
+  url:"https://claude.ai/artifact/UJSXk5KxtM5LHb8QWmFAFn"   // رابط الكتالوج: يُرسل مع الطلب ليفتح المحل نفس التصميم
+};
 
-/* الخامات وألوانها: code = رقم اللون في كتالوج المحل (الأرقام الحالية تجريبية)
+/* خامات الكنب وألوانها: code = رقم اللون في كتالوج المحل (الأرقام الحالية تجريبية)
    k = قوة إظهار ملمس القماش في الصورة (مخمل أعلى، كتان أهدأ) */
 const FABRICS = {
   chenille:{ name:"شانيل", hint:"ناعم ومتين", k:1.0, colors:[
@@ -216,28 +219,32 @@ const FABRICS = {
     {code:"301",name:"زمردي",hex:"#1f4d43"},{code:"302",name:"كحلي ملكي",hex:"#1d2a55"},
     {code:"303",name:"عنّابي",hex:"#5e1f2c"},{code:"304",name:"عسلي",hex:"#a8833f"},
     {code:"305",name:"رمادي",hex:"#6b6d70"},{code:"306",name:"وردي",hex:"#b98b88"},
-    {code:"307",name:"بترولي",hex:"#23545a"},{code:"308",name:"شوكولا",hex:"#4e3a30"}]},
-  chiffon:{ name:"شيفون مطرّز", hint:"ستائر خفيفة", k:0.9, colors:[
-    {code:"401",name:"كريمي",hex:"#e4dac6"},{code:"402",name:"شامبين",hex:"#d6c4a3"},
-    {code:"403",name:"رمادي فاتح",hex:"#c4c3bf"},{code:"404",name:"سماوي هادئ",hex:"#b9cbd3"},
-    {code:"405",name:"وردي فاتح",hex:"#dcc0bb"},{code:"406",name:"زيتي فاتح",hex:"#c3c6ac"},
-    {code:"407",name:"عسلي",hex:"#cdb07c"},{code:"408",name:"رمادي داكن",hex:"#8d8c89"}]}
+    {code:"307",name:"بترولي",hex:"#23545a"},{code:"308",name:"شوكولا",hex:"#4e3a30"}]}
 };
 
-/* المنتجات: asset = اسم ملف الصورة في مجلد assets */
+/* ألوان المخدات (تجريبية): تتلوّن على نفس صورة الكنبة */
+const PILLOWS = { name:"مخدات ديكور", k:1.0, colors:[
+  {code:"501",name:"كريمي",hex:"#e6dccb"},{code:"502",name:"أبيض ثلجي",hex:"#f0eee9"},
+  {code:"503",name:"ذهبي",hex:"#b8964f"},{code:"504",name:"خردلي",hex:"#c0902f"},
+  {code:"505",name:"تيراكوتا",hex:"#a85a3a"},{code:"506",name:"عنّابي",hex:"#6a2632"},
+  {code:"507",name:"كحلي",hex:"#1e2b42"},{code:"508",name:"تركوازي",hex:"#2f7f86"},
+  {code:"509",name:"زيتي",hex:"#6b7150"},{code:"510",name:"رمادي",hex:"#8f9094"},
+  {code:"511",name:"وردي",hex:"#d1a3a0"},{code:"512",name:"أسود",hex:"#2a2a2c"}]};
+
+/* المنتجات: id = اسم قصير بالإنجليزي يظهر في رابط التصميم، asset = ملف الصورة في مجلد assets */
 const PRODUCTS = [
-  { asset:"green", name:"ركنة زاوية — موديل ليان", category:"ركنات زاوية", tag:"ركنة",
+  { id:"liyan", asset:"green", name:"ركنة زاوية — موديل ليان", category:"ركنات زاوية", tag:"ركنة",
     desc:"ركنة زاوية مودرن بظهر عريض مريح، مع مخدات ديكور.", fabrics:["chenille","velvet"],
-    original:{fabric:"chenille", name:"أخضر رمادي (المعروض بالصورة)", hex:"#5b6359"} },
-  { asset:"beige", name:"كنبة مودرن — موديل نوفا", category:"كنب", tag:"كنبة",
+    original:{fabric:"chenille", name:"أخضر رمادي (المعروض بالصورة)", hex:"#5b6359"},
+    pillowsOriginal:{name:"كريمي مطرّز (المعروض بالصورة)", hex:"#ddd6c8"} },
+  { id:"nova", asset:"beige", name:"كنبة مودرن — موديل نوفا", category:"كنب", tag:"كنبة",
     desc:"كنبة بخطوط مستقيمة مع بايبنق على الحواف، وأرجل خشب مائلة.", fabrics:["linen","chenille"],
-    original:{fabric:"linen", name:"بيج رمادي (المعروض بالصورة)", hex:"#a89d91"} },
-  { asset:"cream", name:"كنبة ظهر مقلّم — موديل رويال", category:"ركنات زاوية", tag:"أرجل ذهبية",
+    original:{fabric:"linen", name:"بيج رمادي (المعروض بالصورة)", hex:"#a89d91"},
+    pillowsOriginal:{name:"منقوشة مشكّلة (المعروضة بالصورة)", hex:"#9fb7c9"} },
+  { id:"royal", asset:"cream", name:"كنبة ظهر مقلّم — موديل رويال", category:"ركنات زاوية", tag:"أرجل ذهبية",
     desc:"ركنة بظهر مقلّم عمودي وأرجل معدنية ذهبية.", fabrics:["chenille","velvet"],
-    original:{fabric:"chenille", name:"كريمي (المعروض بالصورة)", hex:"#d9d1c3"} },
-  { asset:"curtain", name:"ستارة شيفون مطرّزة", category:"ستائر", tag:"تفصيل بالمقاس",
-    desc:"ستارة شيفون خفيفة بتطريز ناعم، تفصّل على مقاس النافذة.", fabrics:["chiffon"],
-    original:{fabric:"chiffon", name:"أبيض (المعروض بالصورة)", hex:"#eeece6"} }
+    original:{fabric:"chenille", name:"كريمي (المعروض بالصورة)", hex:"#d9d1c3"},
+    pillowsOriginal:{name:"برتقالي محروق (المعروض بالصورة)", hex:"#9a4a28"} }
 ];
 /* ============================================================== */
 
@@ -261,67 +268,107 @@ function rgb2lab(r,g,b){
 }
 const hex2lab = h => rgb2lab(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
 
-/* ---------- live recolor engine (one photo + fabric mask per product) ---------- */
+/* ---------- live recolor engine: one photo + a mask per layer (sofa, pillows) ---------- */
 const engines = {};
-function loadImg(src){ return new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=err; i.src=src; }); }
-async function engine(asset){
-  if (engines[asset]) return engines[asset];
-  return engines[asset] = (async()=>{
-    const A=window.ASSETS[asset], [img,msk]=await Promise.all([loadImg(A.img),loadImg(A.mask)]);
+const loadImg = src => new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=err; i.src=src; });
+function layerFrom(cx, img, w, h, px){
+  cx.clearRect(0,0,w,h); cx.drawImage(img,0,0,w,h);
+  const md=cx.getImageData(0,0,w,h).data, idx=[], al=[];
+  for (let p=0,i=0;p<md.length;p+=4,i++) if (md[p]>2){ idx.push(i); al.push(md[p]/255); }
+  const L=new Float32Array(idx.length), a=new Float32Array(idx.length), b=new Float32Array(idx.length);
+  let n=0,sL=0,sa=0,sb=0;
+  idx.forEach((i,k)=>{ const p=i*4, lab=rgb2lab(px[p],px[p+1],px[p+2]); L[k]=lab[0];a[k]=lab[1];b[k]=lab[2];
+    if (al[k]>0.5){ n++; sL+=lab[0]; sa+=lab[1]; sb+=lab[2]; } });
+  return { idx:Int32Array.from(idx), alpha:Float32Array.from(al), L, a, b, Lm:sL/n, am:sa/n, bm:sb/n };
+}
+function engine(asset){
+  return engines[asset] ||= (async()=>{
+    const A=window.ASSETS[asset], [img,m1,m2]=await Promise.all([loadImg(A.img),loadImg(A.mask),loadImg(A.pmask)]);
     const cv=document.createElement("canvas"); cv.width=A.w; cv.height=A.h;
     const cx=cv.getContext("2d",{willReadFrequently:true});
-    cx.drawImage(msk,0,0,A.w,A.h); const md=cx.getImageData(0,0,A.w,A.h).data;
     cx.drawImage(img,0,0,A.w,A.h); const base=cx.getImageData(0,0,A.w,A.h);
-    const px=base.data, idx=[], alpha=[]; let n=0,sL=0,sa=0,sb=0;
-    for (let p=0,i=0;p<md.length;p+=4,i++){ if (md[p]>2){ idx.push(i); alpha.push(md[p]/255); } }
-    const L=new Float32Array(idx.length), a=new Float32Array(idx.length), b=new Float32Array(idx.length);
-    idx.forEach((i,k)=>{ const p=i*4, lab=rgb2lab(px[p],px[p+1],px[p+2]); L[k]=lab[0];a[k]=lab[1];b[k]=lab[2];
-      if (alpha[k]>0.5){ n++; sL+=lab[0]; sa+=lab[1]; sb+=lab[2]; } });
-    return { cv, cx, base, idx, alpha:Float32Array.from(alpha), L, a, b, Lm:sL/n, am:sa/n, bm:sb/n, cache:{} };
+    return { cv, cx, base, sofa:layerFrom(cx,m1,A.w,A.h,base.data), pillows:layerFrom(cx,m2,A.w,A.h,base.data), cache:{} };
   })();
 }
-async function render(asset, hex, k){
-  const E=await engine(asset), key=hex+"|"+k;
-  if (E.cache[key]) return E.cache[key];
-  const [Lt,at,bt]=hex2lab(hex), out=new ImageData(new Uint8ClampedArray(E.base.data), E.base.width, E.base.height), d=out.data;
-  const kk=(Lt<E.Lm?0.9:0.75)*k*(0.75+0.5*Lt/100);
-  for (let j=0;j<E.idx.length;j++){
-    const Ln=Math.min(100,Math.max(0,Lt+(E.L[j]-E.Lm)*kk)), an=at+(E.a[j]-E.am)*0.4, bn=bt+(E.b[j]-E.bm)*0.4;
-    const fy=(Ln+16)/116, fx=fy+an/500, fz=fy-bn/200;
-    const X=0.95047*(fx**3>0.008856?fx**3:(fx-16/116)/7.787), Y=(Ln>7.9996?fy**3:Ln/903.3), Z=1.08883*(fz**3>0.008856?fz**3:(fz-16/116)/7.787);
-    const r=3.2406*X-1.5372*Y-0.4986*Z, g=-0.9689*X+1.8758*Y+0.0415*Z, bl=0.0557*X-0.2040*Y+1.0570*Z;
-    const p=E.idx[j]*4, al=E.alpha[j], q=v=>GAM[Math.max(0,Math.min(4096,Math.round(v*4096)))];
-    d[p]=d[p]*(1-al)+q(r)*al; d[p+1]=d[p+1]*(1-al)+q(g)*al; d[p+2]=d[p+2]*(1-al)+q(bl)*al;
+function paint(d, Ly, hex, k, chroma){
+  const [Lt,at,bt]=hex2lab(hex), kk=(Lt<Ly.Lm?0.9:0.75)*k*(0.75+0.5*Lt/100);
+  const q=v=>GAM[v<=0?0:v>=1?4096:Math.round(v*4096)];
+  for (let j=0;j<Ly.idx.length;j++){
+    const Ln=Math.min(100,Math.max(0,Lt+(Ly.L[j]-Ly.Lm)*kk)), an=at+(Ly.a[j]-Ly.am)*chroma, bn=bt+(Ly.b[j]-Ly.bm)*chroma;
+    const fy=(Ln+16)/116, fx=fy+an/500, fz=fy-bn/200, fx3=fx*fx*fx, fz3=fz*fz*fz;
+    const X=0.95047*(fx3>0.008856?fx3:(fx-16/116)/7.787), Y=(Ln>7.9996?fy*fy*fy:Ln/903.3), Z=1.08883*(fz3>0.008856?fz3:(fz-16/116)/7.787);
+    const p=Ly.idx[j]*4, w=Ly.alpha[j];
+    d[p]  =d[p]  *(1-w)+q( 3.2406*X-1.5372*Y-0.4986*Z)*w;
+    d[p+1]=d[p+1]*(1-w)+q(-0.9689*X+1.8758*Y+0.0415*Z)*w;
+    d[p+2]=d[p+2]*(1-w)+q( 0.0557*X-0.2040*Y+1.0570*Z)*w;
   }
+}
+async function render(asset, sofa, pillow){
+  const A=window.ASSETS[asset];
+  if (!sofa && !pillow) return A.img;
+  const E=await engine(asset), key=(sofa?sofa.hex+sofa.k:"-")+"|"+(pillow?pillow.hex:"-");
+  if (E.cache[key]) return E.cache[key];
+  const out=new ImageData(new Uint8ClampedArray(E.base.data), E.base.width, E.base.height);
+  if (sofa) paint(out.data, E.sofa, sofa.hex, sofa.k, 0.4);
+  if (pillow) paint(out.data, E.pillows, pillow.hex, PILLOWS.k, 0.15);
   E.cx.putImageData(out,0,0);
-  const url=await new Promise(ok=>E.cv.toBlob(bl=>ok(URL.createObjectURL(bl)),"image/jpeg",0.88));
+  const url=await new Promise(ok=>E.cv.toBlob(b=>ok(URL.createObjectURL(b)),"image/jpeg",0.88));
   return E.cache[key]=url;
 }
 
-/* ---------- state & UI ---------- */
-const state = PRODUCTS.map(p=>({fabric:p.original.fabric, code:null}));   // code null = الصورة الأصلية
-const current = i => { const p=PRODUCTS[i], s=state[i], F=FABRICS[s.fabric];
-  const c = s.code ? F.colors.find(c=>c.code===s.code) : null;
-  return { p, F, c, label: c ? `${F.name} · رقم ${c.code} · ${c.name}` : `${F.name} · ${p.original.name}`, hex: c ? c.hex : p.original.hex }; };
-
-function buildPickers(i, fabBox, swBox, onChange){
+/* ---------- state ---------- */
+const state = PRODUCTS.map(p=>({fabric:p.original.fabric, code:null, pcode:null}));   // null = كما في الصورة
+function current(i){
+  const p=PRODUCTS[i], s=state[i], F=FABRICS[s.fabric];
+  const c = s.code ? F.colors.find(x=>x.code===s.code) : null;
+  const pc = s.pcode ? PILLOWS.colors.find(x=>x.code===s.pcode) : null;
+  const sofaTxt = c ? `${F.name} رقم ${c.code} (${c.name})` : `${F.name} — ${p.original.name}`;
+  const pilTxt = pc ? `رقم ${pc.code} (${pc.name})` : p.pillowsOriginal.name;
+  const hash = [p.id, s.fabric, c?c.code:"0", "p"+(pc?pc.code:"0")].join("-");
+  return { p, F, c, pc, sofaTxt, pilTxt, hash };
+}
+function applyHash(){
+  const parts=decodeURIComponent(location.hash.slice(1)).split("-"), i=PRODUCTS.findIndex(p=>p.id===parts[0]);
+  if (i<0) return false;
   const p=PRODUCTS[i], s=state[i];
-  fabBox.innerHTML = p.fabrics.length>1 ? p.fabrics.map(fid=>
-    `<button class="fchip" data-f="${fid}" aria-pressed="${s.fabric===fid}">${esc(FABRICS[fid].name)}<small>${esc(FABRICS[fid].hint)}</small></button>`).join("") : "";
-  fabBox.hidden = p.fabrics.length<2;
-  const F=FABRICS[s.fabric];
-  swBox.innerHTML = `<button class="sw orig" role="radio" data-c="" aria-checked="${!s.code}" aria-label="الصورة الأصلية" title="الصورة الأصلية"><i></i><b>الأصلي</b></button>` +
-    F.colors.map(c=>`<button class="sw" role="radio" data-c="${esc(c.code)}" aria-checked="${s.code===c.code}" aria-label="رقم ${esc(c.code)} ${esc(c.name)}" title="${esc(c.name)}"><i style="background:${esc(c.hex)}"></i><b>${esc(c.code)}</b></button>`).join("");
-  fabBox.onclick = e=>{ const b=e.target.closest(".fchip"); if(!b) return;
-    if (s.fabric!==b.dataset.f){ s.fabric=b.dataset.f; s.code=null; } onChange(); };
-  swBox.onclick = e=>{ const b=e.target.closest(".sw"); if(!b) return; s.code=b.dataset.c||null; onChange(); };
+  if (p.fabrics.includes(parts[1])) s.fabric=parts[1];
+  s.code = FABRICS[s.fabric].colors.some(c=>c.code===parts[2]) ? parts[2] : null;
+  const pc=(parts[3]||"").replace(/^p/,""); s.pcode = PILLOWS.colors.some(c=>c.code===pc) ? pc : null;
+  return i;
 }
 
-async function showIn(i, imgEl, box){
-  const {p,F,c}=current(i), A=window.ASSETS[p.asset];
-  let src=A.img;
-  if (c){ box&&box.classList.add("busy"); try{ src=await render(p.asset,c.hex,F.k); } catch(e){ console.error(e); } box&&box.classList.remove("busy"); }
-  return src;
+/* ---------- pickers ---------- */
+const swatch = (c,on) => `<button class="sw" role="radio" data-c="${esc(c.code)}" aria-checked="${on}" aria-label="رقم ${esc(c.code)} ${esc(c.name)}" title="${esc(c.name)}"><i style="background:${esc(c.hex)}"></i><b>${esc(c.code)}</b></button>`;
+const origSwatch = on => `<button class="sw orig" role="radio" data-c="" aria-checked="${on}" aria-label="كما في الصورة" title="كما في الصورة"><i></i><b>الأصلي</b></button>`;
+function buildPickers(i, box, onChange){
+  const p=PRODUCTS[i], s=state[i], F=FABRICS[s.fabric];
+  const fab=box.querySelector(".fabrics"), sw=box.querySelector(".sw-sofa"), pw=box.querySelector(".sw-pil");
+  fab.innerHTML = p.fabrics.map(fid=>`<button class="fchip" data-f="${fid}" aria-pressed="${s.fabric===fid}">${esc(FABRICS[fid].name)}<small>${esc(FABRICS[fid].hint)}</small></button>`).join("");
+  sw.innerHTML = origSwatch(!s.code) + F.colors.map(c=>swatch(c, s.code===c.code)).join("");
+  pw.innerHTML = origSwatch(!s.pcode) + PILLOWS.colors.map(c=>swatch(c, s.pcode===c.code)).join("");
+  fab.onclick=e=>{ const b=e.target.closest(".fchip"); if(!b) return; if (s.fabric!==b.dataset.f){ s.fabric=b.dataset.f; s.code=null; } onChange(); };
+  sw.onclick =e=>{ const b=e.target.closest(".sw"); if(!b) return; s.code=b.dataset.c||null; onChange(); };
+  pw.onclick =e=>{ const b=e.target.closest(".sw"); if(!b) return; s.pcode=b.dataset.c||null; onChange(); };
+}
+const PICKERS = `
+  <div class="label">الخامة <span class="fname"></span></div>
+  <div class="fabrics"></div>
+  <div class="label">لون الكنبة <span class="cname"></span></div>
+  <div class="swatches sw-sofa" role="radiogroup" aria-label="لون الكنبة"></div>
+  <div class="label">لون المخدات <span class="pname"></span></div>
+  <div class="swatches sw-pil" role="radiogroup" aria-label="لون المخدات"></div>`;
+function fillLabels(box, cur){
+  box.querySelector(".fname").textContent=cur.F.name;
+  box.querySelector(".cname").textContent= cur.c ? `${cur.c.code} · ${cur.c.name}` : "كما في الصورة";
+  box.querySelector(".pname").textContent= cur.pc ? `${cur.pc.code} · ${cur.pc.name}` : "كما في الصورة";
+}
+async function imageFor(i, busyEl){
+  const cur=current(i), sofa = cur.c ? {hex:cur.c.hex, k:cur.F.k} : null, pil = cur.pc ? {hex:cur.pc.hex} : null;
+  if (!sofa && !pil) return window.ASSETS[cur.p.asset].img;
+  busyEl && busyEl.classList.add("busy");
+  try { return await render(cur.p.asset, sofa, pil); }
+  catch(e){ console.error(e); return window.ASSETS[cur.p.asset].img; }
+  finally { busyEl && busyEl.classList.remove("busy"); }
 }
 function crossfade(photo, src){
   const cur=photo.querySelector("img:not(.next)"); if (cur.src===src) return;
@@ -331,20 +378,21 @@ function crossfade(photo, src){
   nxt.decode ? nxt.decode().then(done,done) : (nxt.onload=done);
 }
 
-/* filters */
+/* ---------- filters ---------- */
 const filters=document.getElementById("filters"), grid=document.getElementById("grid");
-["الكل",...new Set(PRODUCTS.map(p=>p.category))].forEach((c,n)=>{
+const cats=["الكل",...new Set(PRODUCTS.map(p=>p.category))];
+cats.forEach((c,n)=>{
   const b=document.createElement("button"); b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed",n===0);
   b.onclick=()=>{ filters.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
     grid.querySelectorAll(".card").forEach(card=>card.hidden = c!=="الكل" && card.dataset.cat!==c); };
   filters.appendChild(b);
 });
 
-/* cards */
+/* ---------- cards ---------- */
 const cards=[];
 PRODUCTS.forEach((p,i)=>{
   const A=window.ASSETS[p.asset], card=document.createElement("article");
-  card.className="card"; card.dataset.cat=p.category;
+  card.className="card"; card.dataset.cat=p.category; card.id="card-"+p.id;
   card.innerHTML=`
     <div class="photo" style="--ar:${A.w}/${A.h}">
       <img src="${A.img}" alt="${esc(p.name)}">
@@ -354,45 +402,58 @@ PRODUCTS.forEach((p,i)=>{
     <div class="body">
       <div class="title"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.tag)}</span></div>
       <p class="desc">${esc(p.desc)}</p>
-      <div class="label">الخامة <span class="fname"></span></div>
-      <div class="fabrics"></div>
-      <div class="label">رقم اللون <span class="cname"></span></div>
-      <div class="swatches" role="radiogroup" aria-label="رقم اللون"></div>
-      <a class="order" target="_blank" rel="noopener">${WA_ICON}<span>اطلب بهذا اللون عبر واتساب</span></a>
+      ${PICKERS}
+      <a class="order" target="_blank" rel="noopener">${WA_ICON}<span>اطلب هذا التصميم عبر واتساب</span></a>
     </div>`;
   grid.appendChild(card);
-  const photo=card.querySelector(".photo"), fab=card.querySelector(".fabrics"), sw=card.querySelector(".swatches");
+  const photo=card.querySelector(".photo"), body=card.querySelector(".body");
   const update=async()=>{
-    buildPickers(i, fab, sw, update);
-    const {p,F,c,label,hex}=current(i);
-    card.querySelector(".fname").textContent=F.name;
-    card.querySelector(".cname").textContent= c ? `${c.code} · ${c.name}` : p.original.name;
-    card.querySelector(".badge i").style.background=hex;
-    card.querySelector(".badge span").textContent= c ? `رقم ${c.code} · ${c.name}` : "الصورة الأصلية";
-    card.querySelector(".order").href=waLink(`السلام عليكم، أبغى أطلب من كتالوج ${SHOP.name}:\n• الموديل: ${p.name}\n• الخامة: ${F.name}\n• اللون: ${c ? "رقم "+c.code+" ("+c.name+")" : p.original.name}\nأرجو إفادتي بالسعر والمقاسات المتوفرة.`);
-    crossfade(photo, await showIn(i, null, photo));
+    buildPickers(i, body, update);
+    const cur=current(i); fillLabels(body, cur);
+    card.querySelector(".badge i").style.background = cur.c ? cur.c.hex : cur.p.original.hex;
+    card.querySelector(".badge span").textContent = cur.c||cur.pc
+      ? [cur.c?`كنبة ${cur.c.code}`:"", cur.pc?`مخدات ${cur.pc.code}`:""].filter(Boolean).join(" · ") : "الصورة الأصلية";
+    card.querySelector(".order").href=waLink(
+`السلام عليكم، أبغى أطلب من كتالوج ${SHOP.name}:
+• الموديل: ${cur.p.name}
+• قماش الكنبة: ${cur.sofaTxt}
+• المخدات: ${cur.pilTxt}
+صورة التصميم اللي اخترته:
+${SHOP.url}#${cur.hash}
+أرجو إفادتي بالسعر والمقاسات المتوفرة.`);
+    crossfade(photo, await imageFor(i, photo));
     if (lbIndex===i) lbUpdate();
   };
   cards[i]=update;
   photo.onclick=()=>openLB(i);
-  update();
 });
 
-/* lightbox */
-const lb=document.getElementById("lb"), lbImg=document.getElementById("lb-img"), lbCap=document.getElementById("lb-cap"),
-      lbFab=document.getElementById("lb-fab"), lbSw=document.getElementById("lb-sw");
+/* ---------- lightbox ---------- */
+const lb=document.getElementById("lb"), lbImg=document.getElementById("lb-img"), lbCap=document.getElementById("lb-cap"), lbPick=document.getElementById("lb-pick");
 let lbIndex=-1;
+lbPick.innerHTML=PICKERS;
 async function lbUpdate(){
-  const i=lbIndex, {p,label}=current(i);
-  buildPickers(i, lbFab, lbSw, ()=>cards[i]());
-  lbCap.innerHTML=`${esc(p.name)}<span>${esc(label)}</span>`;
-  lbImg.alt=`${p.name} — ${label}`; lbImg.src=await showIn(i);
+  const i=lbIndex, cur=current(i);
+  buildPickers(i, lbPick, ()=>cards[i]());
+  fillLabels(lbPick, cur);
+  lbCap.innerHTML=`${esc(cur.p.name)}<span>${esc(cur.sofaTxt)} · المخدات: ${esc(cur.pilTxt)}</span>`;
+  lbImg.alt=cur.p.name; lbImg.src=await imageFor(i);
 }
 function openLB(i){ lbIndex=i; lbUpdate(); lb.classList.add("open"); document.body.style.overflow="hidden"; document.getElementById("lb-close").focus(); }
 function closeLB(){ lb.classList.remove("open"); lbIndex=-1; document.body.style.overflow=""; }
 document.getElementById("lb-close").onclick=closeLB;
 lb.onclick=e=>{ if(e.target===lb) closeLB(); };
 addEventListener("keydown",e=>{ if(e.key==="Escape" && lbIndex>=0) closeLB(); });
+
+/* ---------- a shared design link (#liyan-velvet-303-p505) opens that exact design ---------- */
+function fromHash(){
+  const i=applyHash(); if (i===false) return;
+  cards[i]().then(()=>openLB(i));
+  document.getElementById("card-"+PRODUCTS[i].id).scrollIntoView({block:"start"});
+}
+cards.forEach(u=>u());
+fromHash();
+addEventListener("hashchange", fromHash);
 }
 </script>
 </body>

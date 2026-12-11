@@ -26,7 +26,7 @@ def localstd(L,k=7):
     mu=cv2.blur(L,(k,k)); return np.sqrt(np.maximum(cv2.blur(L*L,(k,k))-mu*mu,0))
 def openm(m,k): return cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((k,k),np.uint8))>0
 def closem(m,k): return cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((k,k),np.uint8))>0
-res={}
+res={}; pres={}
 # ---------------- green ----------------
 im=cv2.imread(f"{S}/work/green.png"); L,a,b=lab_of(im)
 region=poly(im.shape,[P([(0,700),(100,673),(250,650),(350,634),(440,634),(500,652),(600,695),(650,716),(690,736),(745,734),(800,712),(860,692),(920,664),(1000,656),(1200,652),
@@ -54,6 +54,7 @@ it=items&((L>56)|(a<-7)|(a>0.5)); it=fill_holes(closem(it,11))&items
 tab_px|=it|(ell>0)|post
 misc=(L>82)|(np.hypot(a,b)>22)   # white tag, gold, etc.
 res["green"]=m&~cream_px&~tab_px&~misc
+pres["green"]=cream_px&~tab_px
 # ---------------- beige ----------------
 im=cv2.imread(f"{S}/work/beige.png"); L,a,b=lab_of(im); sd=localstd(L)
 s=0.8333
@@ -75,6 +76,7 @@ for _ in range(40):
 logo=sofa&(np.hypot(a-4.3,b-10.5)>16)
 logo=closem(logo,3)
 res["beige"]=grown&~logo
+pres["beige"]=pill&~grown&sofa
 # ---------------- cream ----------------
 im=cv2.imread(f"{S}/work/cream.png"); L,a,b=lab_of(im)
 s=0.6
@@ -84,6 +86,16 @@ fab=(ch<11)&(L>25)
 m=biggest(closem(sofa&fab,5)); m=fill_holes(m)&sofa
 other=sofa&((ch>14)|(L<22)); other=closem(openm(other,3),5)
 res["cream"]=m&~other
+opoly=poly(im.shape,[P([(47,270),(150,232),(205,228),(228,300),(232,520),(215,565),(47,585)]),
+                     P([(1345,320),(1440,340),(1470,355),(1470,560),(1425,556),(1395,470)]),
+                     P([(47,820),(135,832),(200,872),(270,920),(335,958),(372,1050),(47,1050)])])
+org=opoly&~((ch<12)&(L>38))&(L>4)
+org=fill_holes(closem(openm(org,3),7))&opoly
+pres["cream"]=org&~res["cream"]
+for n,m in pres.items():
+    cv2.imwrite(f"{S}/work/{n}_pmask.png",(m*255).astype(np.uint8))
+    im=cv2.imread(f"{S}/work/{n}.png"); ov=im.copy(); ov[m]=(0.45*ov[m]+[140,0,140]).astype(np.uint8)
+    sc=900/max(im.shape[:2]); cv2.imwrite(f"{S}/work/{n}_pov.jpg",cv2.resize(ov,None,fx=sc,fy=sc))
 for n,m in res.items():
     cv2.imwrite(f"{S}/work/{n}_mask.png",(m*255).astype(np.uint8))
     im=cv2.imread(f"{S}/work/{n}.png"); ov=im.copy(); ov[m]=(0.45*ov[m]+[0,0,140]).astype(np.uint8)
