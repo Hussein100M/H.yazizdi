@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كتالوج أبو نواف للمفروشات والديكورات</title>
-<meta name="claude:search" content="An Arabic, right-to-left interactive furniture catalog of sofas and corner sets. Visitors tap fabric color swatches under each product photo to see the sofa in another color, open a full-screen viewer, filter by category, and order the chosen model and color through a prefilled WhatsApp message. Dark navy header with orange accents and white product cards; a product lookbook or fabric color configurator.">
-<meta name="description" content="كتالوج تفاعلي — اختر لون القماش وشاهد الكنبة بلونك المفضل، واطلب مباشرة عبر واتساب.">
+<meta name="claude:search" content="An Arabic, right-to-left interactive catalog of sofas, corner sets and curtains. Visitors pick a fabric type, then a numbered fabric color, and the product photo is recolored live in the page; they can open a full-screen viewer, filter by category, and order the chosen model, fabric and color code through a prefilled WhatsApp message. Dark navy header with orange accents and white product cards; a fabric color configurator or product lookbook.">
+<meta name="description" content="كتالوج تفاعلي — اختر الخامة ورقم اللون وشاهد القطعة بلونك المفضل، واطلب مباشرة عبر واتساب.">
 <meta name="theme-color" content="#0f1a2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#0f1a2b; --ink-2:#1b2a40; --paper:#f7f3ec; --card:#ffffff;
+    --ink:#0f1a2b; --paper:#f7f3ec; --card:#ffffff;
     --accent:#e0862b; --accent-2:#c96f17; --muted:#6b7280; --line:#e7e0d4;
     --wa:#1fa855; --radius:18px;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
   html{scroll-behavior:smooth}
-  body{font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
   img{display:block;max-width:100%}
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
-  /* ---------- header ---------- */
-  .hero{background:radial-gradient(1200px 400px at 80% -10%,#24395a 0%,transparent 60%),var(--ink);color:#fff;padding:28px 20px 34px;position:relative;overflow:hidden}
+  /* header */
+  .hero{background:radial-gradient(1200px 400px at 80% -10%,#24395a 0%,transparent 60%),var(--ink);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 20px 34px;position:relative;overflow:hidden}
   .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--accent),#f3b35f,var(--accent))}
   .wrap{max-width:1180px;margin:0 auto}
   .brand{display:flex;align-items:center;gap:14px}
@@ -32,75 +32,94 @@
   .mark b{transform:rotate(-45deg);font-size:13px;letter-spacing:.5px;color:var(--ink);font-weight:800}
   .brand h1{font-size:clamp(22px,4.6vw,34px);font-weight:800;line-height:1.25}
   .brand p{color:#c9d3e3;font-size:clamp(14px,2.8vw,17px)}
-  .hero-text{margin-top:22px;max-width:640px}
+  .hero-text{margin-top:22px;max-width:660px}
   .hero-text h2{font-size:clamp(20px,4vw,28px);font-weight:700}
   .hero-text h2 em{font-style:normal;color:#f3b35f}
   .hero-text p{color:#c9d3e3;margin-top:6px;font-size:15px}
   .how{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .how div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-size:14px;color:#e8edf5}
   .how b{color:#f3b35f;margin-inline-end:6px}
+  .hero-wa{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--wa);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none;min-height:44px}
+  .hero-wa svg{width:22px;height:22px}
 
-  /* ---------- filter bar ---------- */
+  /* filter bar */
   .bar{position:sticky;top:0;z-index:20;background:rgba(247,243,236,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .bar .wrap{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
   .bar .wrap::-webkit-scrollbar{display:none}
-  .chip{white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:500;font-size:15px;transition:.2s}
+  .chip{white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:500;font-size:15px;min-height:40px;transition:.2s}
   .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-  /* ---------- grid ---------- */
+  .demo{max-width:1180px;margin:0 auto 18px;background:#fff7ec;border:1px solid #f2d6b3;color:#7a4a12;border-radius:12px;padding:10px 14px;font-size:14px}
+
+  /* grid & cards */
   main{padding:22px 20px 40px}
-  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
   .card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(15,26,43,.06),0 10px 30px -12px rgba(15,26,43,.18);display:flex;flex-direction:column}
   .card[hidden]{display:none}
   .photo{position:relative;background:#e9e4da;aspect-ratio:var(--ar,4/3);overflow:hidden;cursor:zoom-in}
-  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s ease}
   .photo img.next{opacity:0}
-  .badge{position:absolute;top:12px;inset-inline-start:12px;background:rgba(15,26,43,.82);color:#fff;font-size:13px;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;z-index:2}
-  .badge i{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;display:inline-block}
+  .badge{position:absolute;top:12px;inset-inline-start:12px;background:rgba(15,26,43,.84);color:#fff;font-size:13px;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;z-index:2;max-width:calc(100% - 24px)}
+  .badge i{width:12px;height:12px;flex:none;border-radius:50%;border:1.5px solid #fff}
+  .badge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .zoom{position:absolute;bottom:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .busy::after{content:"";position:absolute;bottom:14px;inset-inline-start:14px;width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.5);border-top-color:var(--accent);animation:spin .7s linear infinite;z-index:3}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
   .title{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-  .title h3{font-size:20px;font-weight:800}
+  .title h3{font-size:20px;font-weight:800;line-height:1.35}
   .tag{font-size:12.5px;color:var(--accent-2);background:#fcefe1;padding:3px 10px;border-radius:999px;white-space:nowrap}
   .desc{color:var(--muted);font-size:14.5px}
-  .label{font-size:14px;font-weight:700;display:flex;justify-content:space-between}
-  .label span{font-weight:500;color:var(--muted)}
-  .swatches{display:flex;flex-wrap:wrap;gap:10px}
-  .sw{width:38px;height:38px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s}
-  .sw::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 55%)}
-  .sw:hover{transform:scale(1.08)}
-  .sw[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
-  .sw:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .label{font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .label span{font-weight:500;color:var(--muted);text-align:end}
+
+  .fabrics{display:flex;flex-wrap:wrap;gap:8px}
+  .fchip{padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:#faf8f4;font-size:14.5px;font-weight:500;min-height:40px}
+  .fchip small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;line-height:1.2}
+  .fchip[aria-pressed="true"]{border-color:var(--accent);background:#fff4e8;box-shadow:inset 0 0 0 1px var(--accent)}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:10px 6px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;border-radius:10px}
+  .sw i{width:38px;height:38px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s}
+  .sw i::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 55%)}
+  .sw b{font-size:12px;font-weight:700;color:var(--ink);direction:ltr;font-variant-numeric:tabular-nums}
+  .sw.orig i{background:conic-gradient(#d8cfc0 0 25%,#8a8f86 0 50%,#d8cfc0 0 75%,#8a8f86 0)}
+  .sw.orig b{font-weight:500;color:var(--muted)}
+  .sw:hover i{transform:scale(1.08)}
+  .sw[aria-checked="true"] i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+  .sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .note{font-size:12.5px;color:var(--muted)}
-  .order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--wa);color:#fff;font-weight:700;font-size:16px;padding:12px 16px;border-radius:12px;text-decoration:none;transition:background .2s}
+  .order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--wa);color:#fff;font-weight:700;font-size:16px;padding:12px 16px;border-radius:12px;text-decoration:none;transition:background .2s;min-height:48px}
   .order:hover{background:#178c46}
   .order svg{width:22px;height:22px}
 
-  /* ---------- footer ---------- */
+  /* footer */
   footer{background:var(--ink);color:#d7deea;padding:30px 20px calc(30px + env(safe-area-inset-bottom))}
   footer .wrap{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
   footer h4{color:#fff;font-size:17px;margin-bottom:6px}
   footer a{color:#f3b35f;text-decoration:none}
   .copy{max-width:1180px;margin:22px auto 0;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;font-size:13px;color:#8c99ae}
 
-  .fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-start:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(31,168,85,.45)}
+  .fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(31,168,85,.45)}
   .fab svg{width:30px;height:30px}
 
-  /* ---------- lightbox ---------- */
-  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+  /* lightbox */
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));gap:12px;overflow-y:auto}
   .lb.open{display:flex}
-  .lb img{max-width:100%;max-height:calc(100vh - 170px);border-radius:10px;object-fit:contain}
-  .lb .swatches{justify-content:center}
-  .lb .sw[aria-checked="true"]{box-shadow:0 0 0 2px #0b1220,0 0 0 4px var(--accent)}
+  .lb img{max-width:100%;max-height:calc(100vh - 290px);min-height:120px;border-radius:10px;object-fit:contain}
   .lb-cap{color:#fff;font-weight:700;font-size:17px;text-align:center}
   .lb-cap span{display:block;color:#aab6c8;font-weight:500;font-size:14px}
-  .lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:44px}
+  .lb .fabrics{justify-content:center}
+  .lb .fchip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+  .lb .fchip small{color:#aab6c8}
+  .lb .fchip[aria-pressed="true"]{background:rgba(224,134,43,.18);border-color:var(--accent)}
+  .lb .swatches{width:min(100%,560px)}
+  .lb .sw b{color:#e8edf5}
+  .lb .sw[aria-checked="true"] i{box-shadow:0 0 0 2px #0b1220,0 0 0 4px var(--accent)}
+  .lb-close{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:44px;z-index:2}
 
-  .hero-wa{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--wa);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none;min-height:44px}
-  .hero-wa svg{width:22px;height:22px}
   @media (max-width:900px){.fab{display:none}}
-  @media (max-width:380px){.grid{grid-template-columns:1fr}.sw{width:34px;height:34px}}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -115,12 +134,13 @@
       </div>
     </div>
     <div class="hero-text">
-      <h2>اختر الموديل، <em>وجرّب اللون</em> قبل ما تطلب</h2>
-      <p>اضغط على دوائر الألوان تحت كل قطعة لتشوفها بقماش مختلف، وإذا عجبتك اطلبها بضغطة واحدة عبر واتساب.</p>
+      <h2>اختر الموديل والخامة، <em>وجرّب اللون</em> قبل ما تطلب</h2>
+      <p>اختر نوع القماش، ثم اضغط على رقم اللون لتشوف القطعة به مباشرة، وإذا عجبتك اطلبها برقم اللون عبر واتساب.</p>
       <div class="how">
         <div><b>١</b>اختر القطعة</div>
-        <div><b>٢</b>جرّب الألوان</div>
-        <div><b>٣</b>اطلب عبر واتساب</div>
+        <div><b>٢</b>اختر الخامة</div>
+        <div><b>٣</b>جرّب رقم اللون</div>
+        <div><b>٤</b>اطلب عبر واتساب</div>
       </div>
       <a class="hero-wa" id="wa-hero" target="_blank" rel="noopener"><span>تواصل معنا على واتساب</span></a>
     </div>
@@ -132,6 +152,7 @@
 </nav>
 
 <main>
+  <p class="demo">نسخة تجريبية: أرقام الألوان وأسماء الخامات هنا مؤقتة للعرض، وستُستبدل بأرقام كتالوج أقمشة المحل.</p>
   <div class="wrap">
     <div class="grid" id="grid"></div>
   </div>
@@ -141,19 +162,19 @@
   <div class="wrap">
     <div>
       <h4>أبو نواف للمفروشات والديكورات</h4>
-      <p>تفصيل كنب ومجالس عربية وستائر حسب الطلب، بالمقاس والقماش واللون اللي تختاره.</p>
+      <p>تفصيل كنب ومجالس عربية وستائر حسب الطلب، بالمقاس والخامة واللون اللي تختاره.</p>
     </div>
     <div>
       <h4>تواصل معنا</h4>
       <p>واتساب / اتصال: <a href="tel:+967778551296" dir="ltr">778 551 296</a></p>
-      <p><a id="wa-footer" href="#">راسلنا على واتساب ←</a></p>
+      <p><a id="wa-footer" target="_blank" rel="noopener" href="#">راسلنا على واتساب ←</a></p>
     </div>
     <div>
       <h4>العنوان</h4>
       <p>عدن – المنصورة – مقابل محطة الرضا</p>
     </div>
   </div>
-  <p class="copy">الألوان المعروضة تقريبية للتوضيح، وقد يختلف اللون الفعلي حسب نوع القماش والإضاءة. اسألنا عن عينات الأقمشة المتوفرة.</p>
+  <p class="copy">الألوان المعروضة تقريبية للتوضيح، وقد يختلف اللون الفعلي حسب نوع القماش والإضاءة. اطلب رقم اللون من عينات المحل للتأكد.</p>
 </footer>
 
 <a class="fab" id="wa-fab" href="#" aria-label="تواصل عبر واتساب" target="_blank" rel="noopener">
@@ -164,165 +185,215 @@
   <button class="lb-close" id="lb-close" aria-label="إغلاق">×</button>
   <img id="lb-img" alt="">
   <div class="lb-cap" id="lb-cap"></div>
-  <div class="swatches" id="lb-sw" role="radiogroup" aria-label="لون القماش"></div>
+  <div class="fabrics" id="lb-fab"></div>
+  <div class="swatches" id="lb-sw" role="radiogroup" aria-label="رقم اللون"></div>
 </div>
 
+<script src="assets/green.js"></script>
+<script src="assets/beige.js"></script>
+<script src="assets/cream.js"></script>
+<script src="assets/curtain.js"></script>
 <script>
+{
 /* ================== إعدادات المحل — عدّل هنا ================== */
-const SHOP = {
-  name: "أبو نواف للمفروشات والديكورات",
-  whatsapp: "967778551296"          // رقم واتساب بالصيغة الدولية بدون + أو أصفار
+const SHOP = { name:"أبو نواف للمفروشات والديكورات", whatsapp:"967778551296" };
+
+/* الخامات وألوانها: code = رقم اللون في كتالوج المحل (الأرقام الحالية تجريبية)
+   k = قوة إظهار ملمس القماش في الصورة (مخمل أعلى، كتان أهدأ) */
+const FABRICS = {
+  chenille:{ name:"شانيل", hint:"ناعم ومتين", k:1.0, colors:[
+    {code:"101",name:"رمادي فحمي",hex:"#45484d"},{code:"102",name:"كحلي",hex:"#1e2b42"},
+    {code:"103",name:"أزرق بترولي",hex:"#2d5c60"},{code:"104",name:"عنّابي",hex:"#6a2632"},
+    {code:"105",name:"موكا",hex:"#7b5d4a"},{code:"106",name:"رملي",hex:"#cbbca1"},
+    {code:"107",name:"رمادي فضي",hex:"#b8b8b5"},{code:"108",name:"زيتي",hex:"#5f6a45"},
+    {code:"109",name:"أخضر رمادي",hex:"#5d6a5e"},{code:"110",name:"وردي باودر",hex:"#c49c94"}]},
+  linen:{ name:"كتان", hint:"مطفي وعملي", k:0.8, colors:[
+    {code:"201",name:"بيج",hex:"#bfb2a0"},{code:"202",name:"رمادي",hex:"#8f8f8c"},
+    {code:"203",name:"فحمي",hex:"#4a4c50"},{code:"204",name:"كحلي",hex:"#2a3550"},
+    {code:"205",name:"زيتي",hex:"#6b7150"},{code:"206",name:"خردلي",hex:"#a07a2c"},
+    {code:"207",name:"تيراكوتا",hex:"#9a5a3e"},{code:"208",name:"أزرق رمادي",hex:"#5f7183"}]},
+  velvet:{ name:"مخمل", hint:"لمعة فاخرة", k:1.2, colors:[
+    {code:"301",name:"زمردي",hex:"#1f4d43"},{code:"302",name:"كحلي ملكي",hex:"#1d2a55"},
+    {code:"303",name:"عنّابي",hex:"#5e1f2c"},{code:"304",name:"عسلي",hex:"#a8833f"},
+    {code:"305",name:"رمادي",hex:"#6b6d70"},{code:"306",name:"وردي",hex:"#b98b88"},
+    {code:"307",name:"بترولي",hex:"#23545a"},{code:"308",name:"شوكولا",hex:"#4e3a30"}]},
+  chiffon:{ name:"شيفون مطرّز", hint:"ستائر خفيفة", k:0.9, colors:[
+    {code:"401",name:"كريمي",hex:"#e4dac6"},{code:"402",name:"شامبين",hex:"#d6c4a3"},
+    {code:"403",name:"رمادي فاتح",hex:"#c4c3bf"},{code:"404",name:"سماوي هادئ",hex:"#b9cbd3"},
+    {code:"405",name:"وردي فاتح",hex:"#dcc0bb"},{code:"406",name:"زيتي فاتح",hex:"#c3c6ac"},
+    {code:"407",name:"عسلي",hex:"#cdb07c"},{code:"408",name:"رمادي داكن",hex:"#8d8c89"}]}
 };
 
-/* الألوان المتاحة: الاسم الظاهر + لون الدائرة */
-const COLORS = {
-  original: null,                    // يُعرّف لكل منتج (لونه الأصلي)
-  charcoal: {name:"رمادي فحمي",   hex:"#45484d"},
-  navy:     {name:"كحلي",         hex:"#1e2b42"},
-  olive:    {name:"زيتي",         hex:"#5f6a45"},
-  petrol:   {name:"أزرق بترولي",  hex:"#2d5c60"},
-  burgundy: {name:"عنّابي",       hex:"#6a2632"},
-  mocha:    {name:"موكا",         hex:"#7b5d4a"},
-  sand:     {name:"رملي فاتح",    hex:"#cbbca1"},
-  silver:   {name:"رمادي فضي",    hex:"#b8b8b5"},
-  mustard:  {name:"خردلي",        hex:"#a07a2c"},
-  rose:     {name:"وردي باودر",   hex:"#c49c94"},
-  green:    {name:"أخضر رمادي",   hex:"#5d6a5e"}
-};
-
-/* المنتجات: لإضافة منتج جديد انسخ عنصراً وعدّل البيانات وأسماء الصور */
+/* المنتجات: asset = اسم ملف الصورة في مجلد assets */
 const PRODUCTS = [
-  {
-    id:"green", name:"ركنة زاوية — موديل ليان", category:"ركنات زاوية", tag:"قماش شانيل",
-    desc:"ركنة زاوية مودرن بقماش شانيل ناعم وظهر عريض مريح، مع مخدات ديكور.",
-    original:{name:"أخضر زيتي رمادي", hex:"#5b6359"},
-    colors:["original","charcoal","navy","sand","burgundy","petrol","mocha"], ar:"3/4"
-  },
-  {
-    id:"beige", name:"كنبة مودرن — موديل نوفا", category:"كنب", tag:"قماش كتان",
-    desc:"كنبة بخطوط مستقيمة وقماش كتان مع بايبنق على الحواف، وأرجل خشب مائلة.",
-    original:{name:"بيج رمادي", hex:"#a89d91"},
-    colors:["original","charcoal","navy","olive","burgundy","petrol","mustard"], ar:"1080/966"
-  },
-  {
-    id:"cream", name:"كنبة ظهر مقلّم — موديل رويال", category:"ركنات زاوية", tag:"أرجل ذهبية",
-    desc:"ركنة بظهر مقلّم عمودي وقماش مخملي فاتح، وأرجل معدنية ذهبية.",
-    original:{name:"كريمي", hex:"#d9d1c3"},
-    colors:["original","silver","navy","green","mocha","rose","petrol"], ar:"4/3"
-  }
+  { asset:"green", name:"ركنة زاوية — موديل ليان", category:"ركنات زاوية", tag:"ركنة",
+    desc:"ركنة زاوية مودرن بظهر عريض مريح، مع مخدات ديكور.", fabrics:["chenille","velvet"],
+    original:{fabric:"chenille", name:"أخضر رمادي (المعروض بالصورة)", hex:"#5b6359"} },
+  { asset:"beige", name:"كنبة مودرن — موديل نوفا", category:"كنب", tag:"كنبة",
+    desc:"كنبة بخطوط مستقيمة مع بايبنق على الحواف، وأرجل خشب مائلة.", fabrics:["linen","chenille"],
+    original:{fabric:"linen", name:"بيج رمادي (المعروض بالصورة)", hex:"#a89d91"} },
+  { asset:"cream", name:"كنبة ظهر مقلّم — موديل رويال", category:"ركنات زاوية", tag:"أرجل ذهبية",
+    desc:"ركنة بظهر مقلّم عمودي وأرجل معدنية ذهبية.", fabrics:["chenille","velvet"],
+    original:{fabric:"chenille", name:"كريمي (المعروض بالصورة)", hex:"#d9d1c3"} },
+  { asset:"curtain", name:"ستارة شيفون مطرّزة", category:"ستائر", tag:"تفصيل بالمقاس",
+    desc:"ستارة شيفون خفيفة بتطريز ناعم، تفصّل على مقاس النافذة.", fabrics:["chiffon"],
+    original:{fabric:"chiffon", name:"أبيض (المعروض بالصورة)", hex:"#eeece6"} }
 ];
 /* ============================================================== */
 
-const waLink = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
-const colorOf = (p,key) => key==="original" ? p.original : COLORS[key];
-const imgOf = (p,key) => `images/${p.id}-${key}.jpg`;
+const waLink = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
 const WA_ICON = document.querySelector(".fab svg").outerHTML;
+const hello = waLink(`السلام عليكم، شفت كتالوج ${SHOP.name} وحاب أستفسر.`);
+for (const id of ["wa-fab","wa-footer","wa-hero"]) document.getElementById(id).href = hello;
+document.getElementById("wa-hero").insertAdjacentHTML("afterbegin", WA_ICON);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-document.getElementById("wa-fab").href = waLink(`السلام عليكم، شفت كتالوج ${SHOP.name} وحاب أستفسر.`);
-document.getElementById("wa-footer").href = document.getElementById("wa-fab").href;
-document.getElementById("wa-footer").target = "_blank";
-const hero=document.getElementById("wa-hero"); hero.href=document.getElementById("wa-fab").href; hero.insertAdjacentHTML("afterbegin", WA_ICON);
+/* ---------- color science: sRGB <-> CIE Lab (D65) ---------- */
+const LIN = new Float32Array(256);
+for (let i=0;i<256;i++){ const c=i/255; LIN[i]= c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4); }
+const GAM = new Uint8ClampedArray(4097);
+for (let i=0;i<=4096;i++){ const c=i/4096; GAM[i]=Math.round(255*(c<=0.0031308 ? 12.92*c : 1.055*Math.pow(c,1/2.4)-0.055)); }
+const f = t => t>0.008856 ? Math.cbrt(t) : 7.787*t+16/116;
+function rgb2lab(r,g,b){
+  const R=LIN[r],G=LIN[g],B=LIN[b];
+  const X=(0.4124*R+0.3576*G+0.1805*B)/0.95047, Y=0.2126*R+0.7152*G+0.0722*B, Z=(0.0193*R+0.1192*G+0.9505*B)/1.08883;
+  const fx=f(X),fy=f(Y),fz=f(Z); return [116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+}
+const hex2lab = h => rgb2lab(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
 
-/* ---------- filters ---------- */
-const cats = ["الكل", ...new Set(PRODUCTS.map(p=>p.category))];
-const filters = document.getElementById("filters");
-cats.forEach((c,i)=>{
-  const b=document.createElement("button");
-  b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed", i===0);
-  b.onclick=()=>{
-    filters.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===b));
-    document.querySelectorAll(".card").forEach(card=>card.hidden = c!=="الكل" && card.dataset.cat!==c);
-  };
+/* ---------- live recolor engine (one photo + fabric mask per product) ---------- */
+const engines = {};
+function loadImg(src){ return new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=err; i.src=src; }); }
+async function engine(asset){
+  if (engines[asset]) return engines[asset];
+  return engines[asset] = (async()=>{
+    const A=window.ASSETS[asset], [img,msk]=await Promise.all([loadImg(A.img),loadImg(A.mask)]);
+    const cv=document.createElement("canvas"); cv.width=A.w; cv.height=A.h;
+    const cx=cv.getContext("2d",{willReadFrequently:true});
+    cx.drawImage(msk,0,0,A.w,A.h); const md=cx.getImageData(0,0,A.w,A.h).data;
+    cx.drawImage(img,0,0,A.w,A.h); const base=cx.getImageData(0,0,A.w,A.h);
+    const px=base.data, idx=[], alpha=[]; let n=0,sL=0,sa=0,sb=0;
+    for (let p=0,i=0;p<md.length;p+=4,i++){ if (md[p]>2){ idx.push(i); alpha.push(md[p]/255); } }
+    const L=new Float32Array(idx.length), a=new Float32Array(idx.length), b=new Float32Array(idx.length);
+    idx.forEach((i,k)=>{ const p=i*4, lab=rgb2lab(px[p],px[p+1],px[p+2]); L[k]=lab[0];a[k]=lab[1];b[k]=lab[2];
+      if (alpha[k]>0.5){ n++; sL+=lab[0]; sa+=lab[1]; sb+=lab[2]; } });
+    return { cv, cx, base, idx, alpha:Float32Array.from(alpha), L, a, b, Lm:sL/n, am:sa/n, bm:sb/n, cache:{} };
+  })();
+}
+async function render(asset, hex, k){
+  const E=await engine(asset), key=hex+"|"+k;
+  if (E.cache[key]) return E.cache[key];
+  const [Lt,at,bt]=hex2lab(hex), out=new ImageData(new Uint8ClampedArray(E.base.data), E.base.width, E.base.height), d=out.data;
+  const kk=(Lt<E.Lm?0.9:0.75)*k*(0.75+0.5*Lt/100);
+  for (let j=0;j<E.idx.length;j++){
+    const Ln=Math.min(100,Math.max(0,Lt+(E.L[j]-E.Lm)*kk)), an=at+(E.a[j]-E.am)*0.4, bn=bt+(E.b[j]-E.bm)*0.4;
+    const fy=(Ln+16)/116, fx=fy+an/500, fz=fy-bn/200;
+    const X=0.95047*(fx**3>0.008856?fx**3:(fx-16/116)/7.787), Y=(Ln>7.9996?fy**3:Ln/903.3), Z=1.08883*(fz**3>0.008856?fz**3:(fz-16/116)/7.787);
+    const r=3.2406*X-1.5372*Y-0.4986*Z, g=-0.9689*X+1.8758*Y+0.0415*Z, bl=0.0557*X-0.2040*Y+1.0570*Z;
+    const p=E.idx[j]*4, al=E.alpha[j], q=v=>GAM[Math.max(0,Math.min(4096,Math.round(v*4096)))];
+    d[p]=d[p]*(1-al)+q(r)*al; d[p+1]=d[p+1]*(1-al)+q(g)*al; d[p+2]=d[p+2]*(1-al)+q(bl)*al;
+  }
+  E.cx.putImageData(out,0,0);
+  const url=await new Promise(ok=>E.cv.toBlob(bl=>ok(URL.createObjectURL(bl)),"image/jpeg",0.88));
+  return E.cache[key]=url;
+}
+
+/* ---------- state & UI ---------- */
+const state = PRODUCTS.map(p=>({fabric:p.original.fabric, code:null}));   // code null = الصورة الأصلية
+const current = i => { const p=PRODUCTS[i], s=state[i], F=FABRICS[s.fabric];
+  const c = s.code ? F.colors.find(c=>c.code===s.code) : null;
+  return { p, F, c, label: c ? `${F.name} · رقم ${c.code} · ${c.name}` : `${F.name} · ${p.original.name}`, hex: c ? c.hex : p.original.hex }; };
+
+function buildPickers(i, fabBox, swBox, onChange){
+  const p=PRODUCTS[i], s=state[i];
+  fabBox.innerHTML = p.fabrics.length>1 ? p.fabrics.map(fid=>
+    `<button class="fchip" data-f="${fid}" aria-pressed="${s.fabric===fid}">${esc(FABRICS[fid].name)}<small>${esc(FABRICS[fid].hint)}</small></button>`).join("") : "";
+  fabBox.hidden = p.fabrics.length<2;
+  const F=FABRICS[s.fabric];
+  swBox.innerHTML = `<button class="sw orig" role="radio" data-c="" aria-checked="${!s.code}" aria-label="الصورة الأصلية" title="الصورة الأصلية"><i></i><b>الأصلي</b></button>` +
+    F.colors.map(c=>`<button class="sw" role="radio" data-c="${esc(c.code)}" aria-checked="${s.code===c.code}" aria-label="رقم ${esc(c.code)} ${esc(c.name)}" title="${esc(c.name)}"><i style="background:${esc(c.hex)}"></i><b>${esc(c.code)}</b></button>`).join("");
+  fabBox.onclick = e=>{ const b=e.target.closest(".fchip"); if(!b) return;
+    if (s.fabric!==b.dataset.f){ s.fabric=b.dataset.f; s.code=null; } onChange(); };
+  swBox.onclick = e=>{ const b=e.target.closest(".sw"); if(!b) return; s.code=b.dataset.c||null; onChange(); };
+}
+
+async function showIn(i, imgEl, box){
+  const {p,F,c}=current(i), A=window.ASSETS[p.asset];
+  let src=A.img;
+  if (c){ box&&box.classList.add("busy"); try{ src=await render(p.asset,c.hex,F.k); } catch(e){ console.error(e); } box&&box.classList.remove("busy"); }
+  return src;
+}
+function crossfade(photo, src){
+  const cur=photo.querySelector("img:not(.next)"); if (cur.src===src) return;
+  const nxt=document.createElement("img"); nxt.className="next"; nxt.alt=cur.alt; nxt.src=src;
+  photo.insertBefore(nxt, photo.querySelector(".badge"));
+  const done=()=>{ requestAnimationFrame(()=>nxt.classList.remove("next")); setTimeout(()=>cur.remove(),320); };
+  nxt.decode ? nxt.decode().then(done,done) : (nxt.onload=done);
+}
+
+/* filters */
+const filters=document.getElementById("filters"), grid=document.getElementById("grid");
+["الكل",...new Set(PRODUCTS.map(p=>p.category))].forEach((c,n)=>{
+  const b=document.createElement("button"); b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed",n===0);
+  b.onclick=()=>{ filters.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    grid.querySelectorAll(".card").forEach(card=>card.hidden = c!=="الكل" && card.dataset.cat!==c); };
   filters.appendChild(b);
 });
 
-/* ---------- cards ---------- */
-const state = {};
-const grid = document.getElementById("grid");
-
-function swatchButtons(p, container, onPick){
-  container.innerHTML="";
-  p.colors.forEach(key=>{
-    const c=colorOf(p,key), b=document.createElement("button");
-    b.className="sw"; b.style.background=c.hex; b.title=c.name;
-    b.setAttribute("role","radio"); b.setAttribute("aria-label",c.name);
-    b.setAttribute("aria-checked", state[p.id]===key);
-    b.onclick=()=>onPick(key);
-    b.onpointerenter=()=>{ new Image().src=imgOf(p,key); };
-    container.appendChild(b);
-  });
-}
-
-function crossfade(imgBox, src){
-  const cur=imgBox.querySelector("img:not(.next)");
-  if(cur.getAttribute("src")===src) return;
-  const nxt=document.createElement("img");
-  nxt.className="next"; nxt.alt=cur.alt; nxt.src=src;
-  imgBox.insertBefore(nxt, imgBox.querySelector(".badge"));
-  const show=()=>{ requestAnimationFrame(()=>nxt.classList.remove("next")); setTimeout(()=>cur.remove(),380); };
-  nxt.decode ? nxt.decode().then(show).catch(show) : (nxt.onload=show);
-}
-
-PRODUCTS.forEach(p=>{
-  state[p.id]="original";
-  const card=document.createElement("article");
+/* cards */
+const cards=[];
+PRODUCTS.forEach((p,i)=>{
+  const A=window.ASSETS[p.asset], card=document.createElement("article");
   card.className="card"; card.dataset.cat=p.category;
   card.innerHTML=`
-    <div class="photo" style="--ar:${p.ar}">
-      <img src="${imgOf(p,"original")}" alt="${p.name}" loading="lazy">
+    <div class="photo" style="--ar:${A.w}/${A.h}">
+      <img src="${A.img}" alt="${esc(p.name)}">
       <div class="badge"><i></i><span></span></div>
       <div class="zoom" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f1a2b" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></div>
     </div>
     <div class="body">
-      <div class="title"><h3>${p.name}</h3><span class="tag">${p.tag}</span></div>
-      <p class="desc">${p.desc}</p>
-      <div class="label">لون القماش <span class="cname"></span></div>
-      <div class="swatches" role="radiogroup" aria-label="لون القماش"></div>
-      <p class="note">* تغيير اللون يشمل قماش الكنبة، ولون المخدات يُختار معك عند الطلب.</p>
-      <a class="order" target="_blank" rel="noopener">${WA_ICON}<span>اطلب هذا اللون عبر واتساب</span></a>
+      <div class="title"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.tag)}</span></div>
+      <p class="desc">${esc(p.desc)}</p>
+      <div class="label">الخامة <span class="fname"></span></div>
+      <div class="fabrics"></div>
+      <div class="label">رقم اللون <span class="cname"></span></div>
+      <div class="swatches" role="radiogroup" aria-label="رقم اللون"></div>
+      <a class="order" target="_blank" rel="noopener">${WA_ICON}<span>اطلب بهذا اللون عبر واتساب</span></a>
     </div>`;
   grid.appendChild(card);
-
-  const photo=card.querySelector(".photo"), sw=card.querySelector(".swatches");
-  const render=()=>{
-    const key=state[p.id], c=colorOf(p,key);
-    crossfade(photo, imgOf(p,key));
-    card.querySelector(".badge i").style.background=c.hex;
-    card.querySelector(".badge span").textContent=c.name + (key==="original"?" (الأصلي)":"");
-    card.querySelector(".cname").textContent=c.name;
-    sw.querySelectorAll(".sw").forEach((b,i)=>b.setAttribute("aria-checked", p.colors[i]===key));
-    card.querySelector(".order").href=waLink(
-      `السلام عليكم، أبغى أطلب من كتالوج ${SHOP.name}:\n• الموديل: ${p.name}\n• اللون: ${c.name}\nأرجو إفادتي بالسعر والمقاسات المتوفرة.`);
+  const photo=card.querySelector(".photo"), fab=card.querySelector(".fabrics"), sw=card.querySelector(".swatches");
+  const update=async()=>{
+    buildPickers(i, fab, sw, update);
+    const {p,F,c,label,hex}=current(i);
+    card.querySelector(".fname").textContent=F.name;
+    card.querySelector(".cname").textContent= c ? `${c.code} · ${c.name}` : p.original.name;
+    card.querySelector(".badge i").style.background=hex;
+    card.querySelector(".badge span").textContent= c ? `رقم ${c.code} · ${c.name}` : "الصورة الأصلية";
+    card.querySelector(".order").href=waLink(`السلام عليكم، أبغى أطلب من كتالوج ${SHOP.name}:\n• الموديل: ${p.name}\n• الخامة: ${F.name}\n• اللون: ${c ? "رقم "+c.code+" ("+c.name+")" : p.original.name}\nأرجو إفادتي بالسعر والمقاسات المتوفرة.`);
+    crossfade(photo, await showIn(i, null, photo));
+    if (lbIndex===i) lbUpdate();
   };
-  p.card=card; card.render=render;
-  swatchButtons(p, sw, key=>{ state[p.id]=key; render(); });
-  photo.onclick=()=>openLB(p);
-  render();
+  cards[i]=update;
+  photo.onclick=()=>openLB(i);
+  update();
 });
 
-/* ---------- lightbox ---------- */
-const lb=document.getElementById("lb"), lbImg=document.getElementById("lb-img"),
-      lbCap=document.getElementById("lb-cap"), lbSw=document.getElementById("lb-sw");
-let lbProduct=null;
-function lbRender(){
-  const p=lbProduct, key=state[p.id], c=colorOf(p,key);
-  lbImg.src=imgOf(p,key); lbImg.alt=`${p.name} — ${c.name}`;
-  lbCap.innerHTML=`${p.name}<span>${c.name}</span>`;
-  lbSw.querySelectorAll(".sw").forEach((b,i)=>b.setAttribute("aria-checked", p.colors[i]===key));
+/* lightbox */
+const lb=document.getElementById("lb"), lbImg=document.getElementById("lb-img"), lbCap=document.getElementById("lb-cap"),
+      lbFab=document.getElementById("lb-fab"), lbSw=document.getElementById("lb-sw");
+let lbIndex=-1;
+async function lbUpdate(){
+  const i=lbIndex, {p,label}=current(i);
+  buildPickers(i, lbFab, lbSw, ()=>cards[i]());
+  lbCap.innerHTML=`${esc(p.name)}<span>${esc(label)}</span>`;
+  lbImg.alt=`${p.name} — ${label}`; lbImg.src=await showIn(i);
 }
-function openLB(p){
-  lbProduct=p;
-  swatchButtons(p, lbSw, key=>{
-    state[p.id]=key; lbRender();
-    p.card.render();
-  });
-  lbRender(); lb.classList.add("open"); document.body.style.overflow="hidden";
-  document.getElementById("lb-close").focus();
-}
-function closeLB(){ lb.classList.remove("open"); document.body.style.overflow=""; }
+function openLB(i){ lbIndex=i; lbUpdate(); lb.classList.add("open"); document.body.style.overflow="hidden"; document.getElementById("lb-close").focus(); }
+function closeLB(){ lb.classList.remove("open"); lbIndex=-1; document.body.style.overflow=""; }
 document.getElementById("lb-close").onclick=closeLB;
 lb.onclick=e=>{ if(e.target===lb) closeLB(); };
-addEventListener("keydown",e=>{ if(e.key==="Escape") closeLB(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape" && lbIndex>=0) closeLB(); });
+}
 </script>
 </body>
 </html>
