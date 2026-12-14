@@ -1,0 +1,12 @@
+edit: median frame diff 0.81, max 84.05
+  spike f62: 33.4
+  spike f99: 18.5
+  spike f161: 84.0
+  spike f162: 12.7
+  spike f165: 9.6
+  spike f166: 17.5
+  spike f167: 57.4
+  spike f168: 45.4
+  spike f184: 20.1
+  spike f185: 10.0
+framed: monitor speed max 1.39px/frame, max acceleration 0.61px/frame^2

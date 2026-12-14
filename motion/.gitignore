@@ -1,0 +1,4 @@
+build/
+# contain frames of the reference video: kept local, not published
+side_by_side_*.mp4
+stills/compare_ref_vs_mine.jpg

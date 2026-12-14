@@ -1,0 +1,7 @@
+pill S1            f24: #D9773F  dE= 0.0  (3588 px)
+counter digit S2   f84: #D9773F  dE= 0.0  (2361 px)
+counter border S2  f84: #D9773F  dE= 0.0  (200 px)
+italic word S3     f140: #D9773F  dE= 0.0  (2124 px)
+card tags S4       f177: #D9773F  dE= 0.0  (44287 px)
+dot S5             f228: #D9773F  dE= 0.0  (197 px)
+coin S5            f228: #D6753D  dE= 1.2  (5006 px)

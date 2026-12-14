@@ -1,0 +1,2 @@
+67 on-screen strings, 0 words not in lines.txt
+lines never shown: FRAME.top1, FRAME.top2, FRAME.chat, FRAME.reply
