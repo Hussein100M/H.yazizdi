@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070d1a}
+body{font-family:'Cairo',sans-serif;color:#e6edf7}
+#stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(1400px 900px at 60% 40%,#0f1b33 0%,#070d1a 70%)}
+#grid{position:absolute;inset:-200px;background-image:linear-gradient(rgba(90,140,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,140,220,.07) 1px,transparent 1px),linear-gradient(rgba(90,140,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(90,140,220,.035) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+#plan{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;z-index:5;pointer-events:none}
+#over{position:absolute;z-index:6;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.scene{position:absolute;inset:0;opacity:0}
+.kicker{font-size:26px;font-weight:600;color:#38bdf8;letter-spacing:0}
+.head{font-size:64px;font-weight:800;line-height:1.25;color:#f1f5fb}
+.sub{font-size:30px;font-weight:400;color:#9fb0c8;line-height:1.6}
+#cap{position:absolute;z-index:8;left:50%;bottom:44px;transform:translateX(-50%);max-width:1560px;text-align:center;font-size:36px;font-weight:600;line-height:1.55;color:#f3f6fb;padding:10px 34px;border-radius:18px;background:rgba(5,10,22,.72);box-shadow:0 0 0 1px rgba(120,160,230,.12)}
+#tracker{position:absolute;z-index:7;top:44px;right:90px;left:90px;height:60px;opacity:0}
+.step{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:22px;font-weight:600;color:#5d6f8c;transform:translateX(50%)}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid #34445f;display:flex;align-items:center;justify-content:center;font-size:17px;background:#0b1426}
+#trackline{position:absolute;top:17px;height:2px;background:#1f2b42;right:0;left:0}
+#tracker .step span:last-child{font-size:20px}
+#trackfill{position:absolute;top:17px;height:2px;background:linear-gradient(270deg,#38bdf8,#818cf8);right:0;width:0}
+.card{position:absolute;background:rgba(13,22,42,.92);border:1px solid rgba(120,160,230,.18);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.chip{display:inline-block;padding:8px 22px;margin:6px 0 6px 10px;border-radius:999px;border:1.5px solid #34445f;color:#8b9bb6;font-size:24px;font-weight:600}
+.chip.on{border-color:#38bdf8;background:rgba(56,189,248,.16);color:#e6f6ff}
+.q{font-size:30px;font-weight:700;color:#f1f5fb;margin-bottom:6px}
+.counter{font-size:72px;font-weight:800;color:#f8fafc}
+.lbl{font-size:24px;color:#8b9bb6}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:25px;padding:9px 0;border-bottom:1px solid rgba(120,160,230,.1)}
+.tick{width:30px;height:30px;border-radius:50%;background:#16a34a;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800}
+.key{display:inline-block;padding:14px 30px;border-radius:14px;background:#1b2740;border:1px solid #3b4d70;box-shadow:0 6px 0 #0d1526;font-size:40px;font-weight:700;color:#f1f5fb}
+.refthumb{position:absolute;width:300px;height:210px;border-radius:14px;overflow:hidden;border:1px solid rgba(120,160,230,.22);background:#0b1426}
+.refthumb img{width:100%;height:100%;object-fit:contain;filter:invert(1) hue-rotate(180deg) brightness(1.7) contrast(1.25)}
+.reftag{position:absolute;bottom:12px;right:12px;padding:6px 22px;border-radius:999px;font-size:30px;font-weight:700;background:#16a34a;color:#fff}
+.minicard{position:absolute;border-radius:16px;background:#0b1426;border:1px solid rgba(120,160,230,.25);overflow:hidden}
+.minicard .t{position:absolute;bottom:0;left:0;right:0;padding:6px 14px;font-size:22px;font-weight:700;background:rgba(5,10,22,.8)}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="grid"></div>
+ <svg id="plan" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <clipPath id="scanclip" clipPathUnits="userSpaceOnUse"><rect id="scanrect" x="0" y="-5" width="0" height="30"/></clipPath>
+  </defs>
+  <g id="cam"></g>
+ </svg>
+ <svg id="over" xmlns="http://www.w3.org/2000/svg"></svg>
+
+ <!-- S1 intro -->
+ <div class="scene" id="sc1">
+  <div class="abs" id="s1t" style="right:130px;top:330px;width:760px">
+   <div class="kicker" id="s1k">شرح طريقة عمل الوكيل الذكي</div>
+   <div class="head" style="font-size:76px;margin-top:10px">من مخطط الفرش<br>إلى لوحات تنفيذية</div>
+   <div class="sub" id="s1s" style="margin-top:18px">من البداية… حتى تثبيت السكربت في الأوتوكاد</div>
+   <div id="s1chips" style="margin-top:34px"></div>
+  </div>
+ </div>
+
+ <!-- S2 prepare -->
+ <div class="scene" id="sc2">
+  <div class="abs" id="s2h" style="right:130px;top:150px;width:700px">
+   <div class="kicker">الخطوة ١</div>
+   <div class="head" style="font-size:54px">جهّز ملفاً واحداً</div>
+  </div>
+  <div class="card" id="s2frame" style="left:150px;top:220px;width:820px;height:640px">
+   <div class="abs" style="top:16px;right:26px;font-size:24px;font-weight:700;color:#38bdf8">مخطط الفرش الجديد · يسار</div>
+  </div>
+  <div class="abs" id="s2refs" style="right:130px;top:340px;width:640px;height:520px;transform-origin:top right">
+   <div class="abs" style="top:-46px;right:0;font-size:24px;font-weight:700;color:#a5b4fc">اللوحات المرجعية · يمين</div>
+  </div>
+  <div class="abs" id="s2save" style="left:420px;top:880px;display:flex;align-items:center;gap:22px">
+   <span class="key mono">Ctrl + S</span><span style="font-size:30px;font-weight:700;color:#4ade80">✓ تم الحفظ</span>
+  </div>
+ </div>
+
+ <!-- S3 read -->
+ <div class="scene" id="sc3">
+  <div class="abs" style="right:130px;top:150px;width:700px">
+   <div class="kicker">الخطوة ٢</div>
+   <div class="head" style="font-size:54px">يقرأ الملف كاملاً</div>
+  </div>
+  <div class="abs" id="s3counts" style="right:130px;top:290px;width:660px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px 30px;text-align:center"></div>
+ </div>
+
+ <!-- S4 questions -->
+ <div class="scene" id="sc4">
+  <div class="card" id="s4card" style="right:120px;top:150px;width:760px;height:740px;padding:40px 48px">
+   <div class="kicker">الخطوة ٣ · سؤال واحد فقط</div>
+   <div class="head" style="font-size:44px;margin:4px 0 26px">ما لا يظهر في الرسم</div>
+   <div id="s4q"></div>
+  </div>
+ </div>
+
+ <!-- S5 build -->
+ <div class="scene" id="sc5">
+  <div class="abs" style="right:120px;top:150px;width:600px">
+   <div class="kicker">الخطوة ٤</div>
+   <div class="head" style="font-size:54px">يبني كل لوحة</div>
+   <div id="s5b" style="margin-top:30px"></div>
+  </div>
+ </div>
+
+ <!-- S6 sheets -->
+ <div class="scene" id="sc6">
+  <div class="abs" style="right:120px;top:150px;width:600px">
+   <div class="kicker">الخطوة ٤ · اللوحات</div>
+  </div>
+  <div id="s6cards"></div>
+ </div>
+
+ <!-- S7 review -->
+ <div class="scene" id="sc7">
+  <div class="card" id="s7card" style="right:120px;top:150px;width:740px;height:760px;padding:36px 46px">
+   <div class="kicker">الخطوة ٥ · المراجعة الأولى</div>
+   <div style="display:flex;align-items:baseline;gap:30px;margin:6px 0 10px">
+    <div><div class="counter mono" id="s7n">0</div><div class="lbl">عنصر فُحص</div></div>
+    <div id="s7z"><div class="counter mono" style="color:#4ade80">0</div><div class="lbl">خطأ متبقٍّ</div></div>
+   </div>
+   <div id="s7rows"></div>
+  </div>
+  <div id="s7minis"></div>
+  <div class="abs" id="s7file" style="left:50%;top:330px;width:300px;margin-left:-150px;text-align:center">
+   <svg width="190" height="230" viewBox="0 0 190 230"><path d="M20 10h105l45 45v165H20z" fill="#0f1b33" stroke="#38bdf8" stroke-width="4"/><path d="M125 10v45h45" fill="none" stroke="#38bdf8" stroke-width="4"/><text x="95" y="140" text-anchor="middle" font-family="JetBrains Mono" font-size="34" fill="#e6f6ff">.scr</text></svg>
+   <div class="mono" style="font-size:40px;font-weight:500;color:#f1f5fb;margin-top:8px">all.scr</div>
+   <div class="lbl" style="margin-top:4px">سكربت واحد · ٥ لوحات</div>
+  </div>
+ </div>
+
+ <!-- S8 autocad -->
+ <div class="scene" id="sc8">
+  <div class="abs" style="right:120px;top:128px;width:600px">
+   <div class="kicker">الخطوة ٦ · التثبيت</div>
+  </div>
+  <div id="acad" class="abs" style="left:110px;top:180px;width:1700px;height:730px;border-radius:16px;overflow:hidden;background:#1b1f27;border:1px solid #3a4150;box-shadow:0 40px 100px rgba(0,0,0,.6)">
+   <div style="height:46px;background:#272c36;display:flex;align-items:center;padding:0 18px;gap:10px;direction:ltr">
+    <span style="width:13px;height:13px;border-radius:50%;background:#ef4444"></span><span style="width:13px;height:13px;border-radius:50%;background:#f59e0b"></span><span style="width:13px;height:13px;border-radius:50%;background:#22c55e"></span>
+    <span class="mono" style="margin-left:20px;font-size:19px;color:#b8c2d4">AutoCAD — </span><span style="font-size:20px;color:#b8c2d4">الخور_2.dwg</span>
+   </div>
+   <div id="acadcanvas" style="position:absolute;top:46px;left:0;right:0;bottom:170px;background:#141821"></div>
+   <div id="acadcmd" class="mono" style="position:absolute;left:0;right:0;bottom:0;height:170px;background:#0f1218;border-top:1px solid #333a48;padding:12px 22px;font-size:21px;color:#9aa6ba;direction:ltr;text-align:left;line-height:1.5"></div>
+   <div id="acaddlg" class="abs" style="left:520px;top:170px;width:640px;height:330px;background:#262b35;border:1px solid #4a5366;border-radius:10px;box-shadow:0 30px 70px rgba(0,0,0,.6);direction:ltr;text-align:left">
+    <div class="mono" style="height:44px;line-height:44px;padding:0 18px;background:#30364282;font-size:19px;color:#d0d8e6">Select Script File</div>
+    <div id="dlgrows" class="mono" style="padding:14px 18px;font-size:21px;color:#b8c2d4"></div>
+   </div>
+   <div id="cursor" class="abs" style="left:0;top:0;width:28px;height:28px"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M3 2l20 11-9 2-4 9z" fill="#fff" stroke="#000" stroke-width="1.5"/></svg></div>
+  </div>
+  <div class="abs" id="s8save" style="left:50%;top:470px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:24px 40px;border-radius:22px;background:rgba(9,14,28,.9);border:1px solid #3b4d70">
+   <span class="key mono">Ctrl + S</span><span style="font-size:34px;font-weight:700;color:#4ade80">✓ تم الحفظ</span>
+  </div>
+ </div>
+
+ <!-- S9 outro -->
+ <div class="scene" id="sc9">
+  <div id="s9a" class="abs" style="inset:0">
+   <div class="abs" id="s9file" style="left:0;top:0;width:170px;text-align:center">
+    <svg width="130" height="160" viewBox="0 0 190 230"><path d="M20 10h105l45 45v165H20z" fill="#0f1b33" stroke="#a5b4fc" stroke-width="5"/><path d="M125 10v45h45" fill="none" stroke="#a5b4fc" stroke-width="5"/><text x="95" y="145" text-anchor="middle" font-family="JetBrains Mono" font-size="38" fill="#e6f6ff">.dwg</text></svg>
+    <div style="font-size:22px;color:#b8c2d4">الملف المحفوظ</div>
+   </div>
+   <div class="abs" id="s9agent" style="left:1070px;top:330px;width:520px;text-align:center">
+    <div id="s9ring" style="width:220px;height:220px;margin:0 auto;border-radius:50%;border:3px solid #38bdf8;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#13315a 0%,#0b1426 70%)">
+     <svg width="110" height="110" viewBox="0 0 100 100"><path d="M50 8 L58 42 L92 50 L58 58 L50 92 L42 58 L8 50 L42 42 Z" fill="#7dd3fc"/></svg>
+    </div>
+    <div style="font-size:30px;font-weight:800;margin-top:16px">الوكيل</div>
+    <div style="font-size:24px;color:#38bdf8" id="s9r2">المراجعة الثانية على الرسم الحقيقي</div>
+   </div>
+  </div>
+  <div id="s9b" class="abs" style="inset:0">
+   <div class="abs" style="left:0;right:0;top:110px;text-align:center"><div class="head" style="font-size:66px">لوحاتك التنفيذية جاهزة</div></div>
+   <div id="s9grid"></div>
+  </div>
+ </div>
+
+ <div id="tracker"><div id="trackline"></div><div id="trackfill"></div></div>
+ <div id="cap"></div>
+</div>
+<script src="data.js"></script>
+<script src="anim.js"></script>
+</body>
+</html>
