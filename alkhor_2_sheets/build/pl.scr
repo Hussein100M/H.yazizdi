@@ -1,0 +1,223 @@
+(setq pl_os (getvar "OSMODE") pl_cm (getvar "COPYMODE") pl_ce (getvar "CMDECHO"))
+(setq pl_ds (getvar "DIMSTYLE") pl_at (getvar "DIMASSOC") pl_cl (getvar "CLAYER"))
+(setvar "CMDECHO" 0)
+(setq pl_ps (getvar "PICKSTYLE"))
+(setvar "PICKSTYLE" 0)
+(command "_.UNDO" "_BEGIN")
+(setvar "OSMODE" 0)
+(setvar "COPYMODE" 1)
+(setvar "CLAYER" "0")
+(setq pl_miss 0)
+(defun pl_lay (n c)
+ (if (not (tblsearch "LAYER" n))
+  (entmake (list '(0 . "LAYER") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLayerTableRecord")
+   (cons 2 n) '(70 . 0) (cons 62 c) '(6 . "Continuous")))))
+(defun pl_new (m / e l)
+ (setq e m)
+ (while (setq e (entnext e)) (setq l (cons e l)))
+ l)
+(defun pl_ch (b v / s h m)
+ (setq s (ssadd) m (entlast))
+ (foreach h pl_h
+  (if (handent h) (ssadd (handent h) s)
+   (progn (setq pl_miss (1+ pl_miss)) (princ (strcat "\nMISSING " h)))))
+ (command "_.COPY" s "" b v)
+ (setq pl_l (pl_new m) pl_h nil)
+ (length pl_l))
+(defun pl_sc (p f / s q)
+ (setq s (ssadd))
+ (foreach q pl_l (ssadd q s))
+ (command "_.SCALE" s "" p f))
+(defun pl_txt (x y s / e d p b r)
+ (foreach e pl_l
+  (setq d (entget e))
+  (if (member (cdr (assoc 0 d)) '("MTEXT" "TEXT"))
+   (progn
+    (setq p (cdr (assoc 10 d)) r (distance (list x y) (list (car p) (cadr p))))
+    (if (and (< r 0.05) (or (not b) (< r (car b)))) (setq b (list r d))))))
+ (if b (entmod (subst (cons 1 s) (assoc 1 (cadr b)) (cadr b)))
+  (progn (setq pl_miss (1+ pl_miss)) (princ "\nTITLE TEXT NOT FOUND"))))
+(defun pl_bn (h) (cdr (assoc 2 (entget (handent h)))))
+(defun pl_i (k c n x y r a b)
+ (entmake (list '(0 . "INSERT") '(100 . "AcDbEntity") (cons 8 k) (cons 62 c) '(100 . "AcDbBlockReference")
+  (cons 2 n) (list 10 x y 0.0) (cons 41 a) (cons 42 b) (cons 43 (abs b)) (cons 50 r))))
+(defun pl_g (k c lt ls lw x1 y1 x2 y2)
+ (entmake (list '(0 . "LINE") '(100 . "AcDbEntity") (cons 8 k) (cons 62 c) (cons 6 lt) (cons 48 ls) (cons 370 lw)
+  '(100 . "AcDbLine") (list 10 x1 y1 0.0) (list 11 x2 y2 0.0))))
+(defun pl_c (k x y r)
+ (entmake (list '(0 . "CIRCLE") '(100 . "AcDbEntity") (cons 8 k) '(100 . "AcDbCircle") (list 10 x y 0.0) (cons 40 r))))
+(defun pl_t (k x y h s)
+ (entmake (list '(0 . "MTEXT") '(100 . "AcDbEntity") (cons 8 k) '(100 . "AcDbMText")
+  (list 10 x y 0.0) (cons 40 h) '(41 . 0.0) '(71 . 5) (cons 1 s))))
+(defun pl_mv (x y / d)
+ (setq d (entget (entlast)))
+ (setq d (subst (list 11 x y 0.0) (assoc 11 d) d))
+ (entmod (subst (cons 70 (logior 128 (cdr (assoc 70 d)))) (assoc 70 d) d)))
+(defun pl_dh (x1 x2 y u v)
+ (command "_.DIMLINEAR" (list x1 y 0.0) (list x2 y 0.0) "_H" (list x1 y 0.0))
+ (pl_mv u v))
+(defun pl_dv (y1 y2 x u v)
+ (command "_.DIMLINEAR" (list x y1 0.0) (list x y2 0.0) "_V" (list x y1 0.0))
+ (pl_mv u v))
+(defun pl_da (x1 y1 x2 y2 x3 y3)
+ (command "_.DIMALIGNED" (list x1 y1 0.0) (list x2 y2 0.0) (list x3 y3 0.0)))
+(defun pl_sty (n b h g)
+ (if b (command "_.-DIMSTYLE" "_R" b))
+ (setvar "DIMTXT" h)
+ (setvar "DIMGAP" g)
+ (setvar "DIMASSOC" 1)
+ (if (tblsearch "DIMSTYLE" n) (command "_.-DIMSTYLE" "_S" n "_Y") (command "_.-DIMSTYLE" "_S" n)))
+(pl_lay "P-DRAIN" 240)
+(pl_lay "P-WATER" 146)
+(pl_lay "P-FLOORDRAIN" 7)
+(pl_lay "P-MANHOLE" 1)
+(pl_lay "P-AREA" 251)
+(pl_lay "P-TEXT" 7)
+(pl_lay "P-FIXTURE" 30)
+(pl_lay "P-DIM" 7)
+(command "_.ZOOM" "_W" '(7092.48 3704.32) '(7144.67 3741.23))
+(setq pl_h nil)
+(setq pl_h (append pl_h '("4F27" "4F28" "4F29" "4F2B" "4F2D" "4F2E" "4F2F" "4F30" "4F32" "4F33" "4F35" "4F36" "4F37" "4F39" "4F3A" "4F3B" "4F3C" "4F3D" "4F3E" "4F40" "4F42" "4F43" "4F45" "4F46")))
+(setq pl_h (append pl_h '("4F48" "4F49" "4F4A" "4F4C" "4F4D" "4F4E" "4F4F" "4F50" "4F51" "4F52" "4F53" "4F54" "4F55" "4F56" "4F57" "4F58" "5321" "5322" "5323" "5324")))
+(pl_ch '(7228.81000 3709.04000 0.0) '(7092.48000 3704.32000 0.0))
+(pl_txt 7092.7355 3706.4586
+ "03")
+(pl_txt 7105.0465 3705.1958
+ "{\\fArial|b0|i0|c178|p34;\\U+062F\\U+064A\\U+0633\\U+0645\\U+0628\\U+0631 2026}")
+(pl_txt 7120.0713 3705.5104
+ "-")
+(pl_txt 7104.9918 3707.9377
+ "{\\fArial|b0|i0|c178|p34;\\U+0635\\U+0631\\U+0641 \\U+0635\\U+062D\\U+064A}")
+(pl_txt 7120.7194 3708.0858
+ "-")
+(pl_txt 7112.6092 3705.4172
+ "{\\fArial|b0|i0|c178|p34;\\U+0627\\U+0644\\U+062F\\U+0648\\U+0631 \\U+0627\\U+0644\\U+0623\\U+0631\\U+0636\\U+064A}")
+(pl_txt 7114.4120 3708.0858
+ "-")
+(setq pl_h nil)
+(setq pl_h (append pl_h '("921E" "921F" "9220" "9221" "9222" "9223" "9224" "9225" "9226" "9227" "9228" "9229" "922A" "922B" "922C" "922D" "922E" "922F" "9230" "9231" "9232" "9233" "9234" "9235")))
+(setq pl_h (append pl_h '("9236" "9237" "9238" "9239" "923A" "923B" "923C" "923D" "923E" "923F" "9240" "9241" "9242" "9243" "9244" "9245" "9246" "9247" "9248" "9249" "924A" "924B" "924C" "924D")))
+(setq pl_h (append pl_h '("924E" "924F" "9250" "9251" "9252" "9253" "9254" "9255" "9256" "9257" "9258" "9259" "925A" "925B" "925C" "925D" "925E" "925F" "9260" "9261" "9262" "9263" "9264" "9265")))
+(setq pl_h (append pl_h '("9266" "9267" "9268" "9269" "926A" "926B" "926C" "926D" "926E" "926F" "9270" "9271" "9272" "9273" "9274" "9275" "9276" "9277" "9278" "9279" "927A" "927B" "927C" "927D")))
+(setq pl_h (append pl_h '("927E" "927F" "9280" "9281" "9282" "9283" "9284" "9285" "9286" "9287" "9288" "9289" "928A" "928B" "928E" "928F" "9290" "9291" "9292" "9293" "9294" "9295" "9296" "9297")))
+(setq pl_h (append pl_h '("9298" "9299" "929A" "929B" "929C" "929D" "929E" "929F" "92A0" "92A1" "92A2" "92A3" "92A4" "92A5" "92A6" "92A9" "92AA" "92AB" "92AC" "92AD" "92B0" "92B1" "92B2" "92B3")))
+(setq pl_h (append pl_h '("92B4" "92B7" "92B8" "92B9" "92BA" "92BB" "92BE" "92BF" "92C0" "92C1" "92C2" "92C5" "92C6" "92C7" "92C8" "92C9" "92CC" "92CD" "92CE" "92D1" "92D2" "92D3" "92D4" "92D5")))
+(setq pl_h (append pl_h '("92D8" "92D9" "92DA" "92DB" "92DC" "92DF" "92E0" "92E1" "92E2" "92E3" "92E6" "92E7" "92E8" "92E9" "92EA" "92ED" "92EE" "92EF" "92F0" "92F1" "92F4" "92F5" "92F6" "92F7")))
+(setq pl_h (append pl_h '("92F8" "92FB" "92FC" "92FD" "92FE" "92FF" "9300" "9303" "9304" "9305" "9306" "9307" "9308" "930B" "930C" "930D" "930E" "930F" "9312" "9313" "9314" "9315" "9316" "9317")))
+(setq pl_h (append pl_h '("931A" "931B" "931C" "931D" "931E" "9321" "9322" "9323" "9324" "9325" "9328" "9329" "932C" "932D" "932E" "932F" "9330" "9331" "9332" "9333" "9334" "9335" "9336" "9337")))
+(setq pl_h (append pl_h '("9338" "9339" "933A" "933B" "933C" "933D" "933E" "933F" "9340" "9341" "9342" "9343" "9344" "9345" "9346" "9347" "9348" "9349" "934A" "934B" "934C" "934D" "934E" "934F")))
+(setq pl_h (append pl_h '("9350" "9351" "9352" "9353" "9393" "9394" "9395" "9396" "9397" "9398" "9399" "939A" "939B" "939C" "939D" "939E" "939F" "93A0" "9488" "9489" "948A" "948B" "920A" "920E")))
+(setq pl_h (append pl_h '("921C" "921D" "9354" "9355" "9356" "9357" "9358" "9359" "935A" "935B" "935C" "935D" "935E" "935F" "9360" "9361" "9362" "9363" "9364" "9365" "9366" "9367" "9368" "9369")))
+(setq pl_h (append pl_h '("936A" "936B" "936C" "936D" "936E" "936F" "9370" "9371" "9372" "9375" "9376" "9377" "9378" "9379" "937A" "937B" "937C" "937D" "937E" "937F" "9380" "9381" "9382" "9383")))
+(setq pl_h (append pl_h '("9384" "9385" "9386" "9387" "9388" "9389" "938A" "938B" "938C" "938D" "938E" "938F" "9390")))
+(pl_ch '(7119.75000 3812.75000 0.0) '(7120.07000 3725.49000 0.0))
+(pl_sc '(7120.07000 3725.49000 0.0) 0.353505)
+(setq pl_h nil)
+(setq pl_h (append pl_h '("9375" "9376" "9377" "9378" "9379" "937A" "937B" "937C" "937D" "937E" "937F" "9380" "9381" "9382" "9383" "9384" "9385" "9386" "9387" "9388" "9389" "938A" "938B" "938C")))
+(setq pl_h (append pl_h '("938D" "938E" "938F" "9390")))
+(pl_ch '(7119.75000 3812.75000 0.0) '(7122.12000 3726.78500 0.0))
+(pl_sc '(7122.12000 3726.78500 0.0) 0.353505)
+(setq pl_h nil)
+(setq pl_h (append pl_h '("5325" "5326" "5327" "5328" "5329" "532A" "532B" "5332" "5333" "5334" "5335" "5336" "5339" "532C" "532E" "5330" "5337")))
+(pl_ch '(7269.90000 3736.80000 0.0) '(7133.57000 3732.08000 0.0))
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.0500 3729.8900 7122.7500 3729.8900)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.7500 3729.8900 7122.7500 3732.0600)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.7500 3732.0600 7122.6000 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.0200 3730.6400 7122.4500 3730.6400)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.4500 3730.6400 7122.4500 3732.0600)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.4500 3732.0600 7122.6000 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7122.0900 3731.2400 7122.0900 3730.7500)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7124.1000 3731.1900 7124.1000 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7124.1000 3732.2100 7124.6000 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7125.1600 3730.5900 7125.1600 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7125.1600 3732.2100 7124.6000 3732.2100)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7124.9000 3731.1900 7124.9000 3730.5900)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7124.9000 3730.5900 7125.0500 3730.5900)
+(pl_g "P-DRAIN" 256 "CENTER2" 0.0150 30
+ 7120.1600 3730.7900 7120.1600 3731.8400)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7121.2500 3731.9900 7121.2500 3731.1300)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7121.2500 3731.1300 7120.4000 3731.1300)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7121.2500 3731.9900 7123.8700 3731.9900)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7123.8700 3731.9900 7123.8700 3731.6300)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7123.8700 3731.6300 7123.8700 3730.7700)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7121.8200 3731.9900 7121.8200 3729.4900)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7121.8200 3731.5400 7122.0900 3731.5400)
+(pl_g "P-WATER" 256 "ACAD_ISO06W100" 0.0100 30
+ 7123.8700 3731.6300 7124.7000 3731.6300)
+(pl_i "P-FLOORDRAIN" 8 (pl_bn "53C5") 5555.261215 3145.967417
+ 0.00000000 0.37500000 0.37500000)
+(pl_i "P-FLOORDRAIN" 8 (pl_bn "53C5") 5558.401215 3145.917417
+ 0.00000000 0.37500000 0.37500000)
+(pl_c "P-MANHOLE" 7122.6000 3732.2100 0.1360)
+(pl_c "P-MANHOLE" 7124.6000 3732.2100 0.1360)
+(pl_c "P-MANHOLE" 7120.1600 3731.8400 0.1360)
+(pl_i "P-FIXTURE" 256 (pl_bn "50FE") 7124.900000 3731.694000
+ 4.71238898 1.00000000 1.00000000)
+(pl_t "P-TEXT" 7117.6000 3723.8900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0635\\U+0627\\U+0644\\U+0629}")
+(pl_t "P-TEXT" 7123.4000 3724.0900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+062F\\U+062E\\U+0644}")
+(pl_t "P-TEXT" 7116.4000 3728.3400 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0637\\U+0639\\U+0627\\U+0645}")
+(pl_t "P-TEXT" 7120.1000 3727.6900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+0637\\U+0628\\U+062E}")
+(pl_t "P-TEXT" 7122.9000 3728.1900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062D\\U+0645\\U+0627\\U+0645 \\U+062E\\U+062F\\U+0645\\U+0629}")
+(pl_t "P-TEXT" 7124.4500 3730.3900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062D\\U+0645\\U+0627\\U+0645}")
+(pl_t "P-TEXT" 7126.8000 3730.0900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0646\\U+0648\\U+0645}")
+(pl_t "P-TEXT" 7126.8000 3727.5900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+062E\\U+0632\\U+0646}")
+(pl_t "P-TEXT" 7124.5600 3727.6900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+0645\\U+0631}")
+(pl_t "P-TEXT" 7127.0000 3725.7900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062F\\U+0631\\U+062C}")
+(pl_t "P-TEXT" 7126.6600 3721.5900 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0643\\U+0631\\U+0627\\U+062C}")
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7118.4500 3726.5400 7123.7700 3726.5400)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7123.7700 3726.5400 7123.7700 3732.4900)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7123.7700 3732.4900 7118.4500 3732.4900)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7118.4500 3732.4900 7118.4500 3726.5400)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7123.7700 3729.4900 7125.5000 3729.4900)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7125.5000 3729.4900 7125.5000 3732.4900)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7125.5000 3732.4900 7123.7700 3732.4900)
+(pl_g "P-AREA" 256 "HIDDEN" 0.3000 -1
+ 7123.7700 3732.4900 7123.7700 3729.4900)
+(if pl_ds (command "_.-DIMSTYLE" "_R" pl_ds))
+(setvar "OSMODE" pl_os)
+(setvar "COPYMODE" pl_cm)
+(setvar "DIMASSOC" pl_at)
+(setvar "CLAYER" pl_cl)
+(setvar "PICKSTYLE" pl_ps)
+(command "_.UNDO" "_END")
+(setvar "CMDECHO" pl_ce)
+(command "_.ZOOM" "_W" '(7092.48 3704.32) '(7144.67 3741.23))
+(princ (strcat "\nSHEET DONE - missing items: " (itoa pl_miss)))

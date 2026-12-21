@@ -1,0 +1,217 @@
+(setq ac_os (getvar "OSMODE") ac_cm (getvar "COPYMODE") ac_ce (getvar "CMDECHO"))
+(setq ac_ds (getvar "DIMSTYLE") ac_at (getvar "DIMASSOC") ac_cl (getvar "CLAYER"))
+(setvar "CMDECHO" 0)
+(setq ac_ps (getvar "PICKSTYLE"))
+(setvar "PICKSTYLE" 0)
+(command "_.UNDO" "_BEGIN")
+(setvar "OSMODE" 0)
+(setvar "COPYMODE" 1)
+(setvar "CLAYER" "0")
+(setq ac_miss 0)
+(defun ac_lay (n c)
+ (if (not (tblsearch "LAYER" n))
+  (entmake (list '(0 . "LAYER") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLayerTableRecord")
+   (cons 2 n) '(70 . 0) (cons 62 c) '(6 . "Continuous")))))
+(defun ac_new (m / e l)
+ (setq e m)
+ (while (setq e (entnext e)) (setq l (cons e l)))
+ l)
+(defun ac_ch (b v / s h m)
+ (setq s (ssadd) m (entlast))
+ (foreach h ac_h
+  (if (handent h) (ssadd (handent h) s)
+   (progn (setq ac_miss (1+ ac_miss)) (princ (strcat "\nMISSING " h)))))
+ (command "_.COPY" s "" b v)
+ (setq ac_l (ac_new m) ac_h nil)
+ (length ac_l))
+(defun ac_sc (p f / s q)
+ (setq s (ssadd))
+ (foreach q ac_l (ssadd q s))
+ (command "_.SCALE" s "" p f))
+(defun ac_txt (x y s / e d p b r)
+ (foreach e ac_l
+  (setq d (entget e))
+  (if (member (cdr (assoc 0 d)) '("MTEXT" "TEXT"))
+   (progn
+    (setq p (cdr (assoc 10 d)) r (distance (list x y) (list (car p) (cadr p))))
+    (if (and (< r 0.05) (or (not b) (< r (car b)))) (setq b (list r d))))))
+ (if b (entmod (subst (cons 1 s) (assoc 1 (cadr b)) (cadr b)))
+  (progn (setq ac_miss (1+ ac_miss)) (princ "\nTITLE TEXT NOT FOUND"))))
+(defun ac_bn (h) (cdr (assoc 2 (entget (handent h)))))
+(defun ac_i (k c n x y r a b)
+ (entmake (list '(0 . "INSERT") '(100 . "AcDbEntity") (cons 8 k) (cons 62 c) '(100 . "AcDbBlockReference")
+  (cons 2 n) (list 10 x y 0.0) (cons 41 a) (cons 42 b) (cons 43 (abs b)) (cons 50 r))))
+(defun ac_g (k c lt ls lw x1 y1 x2 y2)
+ (entmake (list '(0 . "LINE") '(100 . "AcDbEntity") (cons 8 k) (cons 62 c) (cons 6 lt) (cons 48 ls) (cons 370 lw)
+  '(100 . "AcDbLine") (list 10 x1 y1 0.0) (list 11 x2 y2 0.0))))
+(defun ac_c (k x y r)
+ (entmake (list '(0 . "CIRCLE") '(100 . "AcDbEntity") (cons 8 k) '(100 . "AcDbCircle") (list 10 x y 0.0) (cons 40 r))))
+(defun ac_t (k x y h s)
+ (entmake (list '(0 . "MTEXT") '(100 . "AcDbEntity") (cons 8 k) '(100 . "AcDbMText")
+  (list 10 x y 0.0) (cons 40 h) '(41 . 0.0) '(71 . 5) (cons 1 s))))
+(defun ac_mv (x y / d)
+ (setq d (entget (entlast)))
+ (setq d (subst (list 11 x y 0.0) (assoc 11 d) d))
+ (entmod (subst (cons 70 (logior 128 (cdr (assoc 70 d)))) (assoc 70 d) d)))
+(defun ac_dh (x1 x2 y u v)
+ (command "_.DIMLINEAR" (list x1 y 0.0) (list x2 y 0.0) "_H" (list x1 y 0.0))
+ (ac_mv u v))
+(defun ac_dv (y1 y2 x u v)
+ (command "_.DIMLINEAR" (list x y1 0.0) (list x y2 0.0) "_V" (list x y1 0.0))
+ (ac_mv u v))
+(defun ac_da (x1 y1 x2 y2 x3 y3)
+ (command "_.DIMALIGNED" (list x1 y1 0.0) (list x2 y2 0.0) (list x3 y3 0.0)))
+(defun ac_sty (n b h g)
+ (if b (command "_.-DIMSTYLE" "_R" b))
+ (setvar "DIMTXT" h)
+ (setvar "DIMGAP" g)
+ (setvar "DIMASSOC" 1)
+ (if (tblsearch "DIMSTYLE" n) (command "_.-DIMSTYLE" "_S" n "_Y") (command "_.-DIMSTYLE" "_S" n)))
+(ac_lay "AC-INDOOR" 7)
+(ac_lay "AC-OUTDOOR" 7)
+(ac_lay "AC-PIPE" 30)
+(ac_lay "AC-TEXT" 7)
+(ac_lay "AC-GRAY" 8)
+(command "_.ZOOM" "_W" '(7092.48 3585.50) '(7144.67 3622.40))
+(setq ac_h nil)
+(setq ac_h (append ac_h '("6009" "600A" "600B" "600D" "600F" "6010" "6011" "6012" "6014" "6015" "6017" "6018" "6019" "601B" "601C" "601D" "601E" "601F" "6020" "6022" "6024" "6025" "6027" "6028")))
+(setq ac_h (append ac_h '("602A" "602B" "602C" "602E" "602F" "6030" "6031" "6032" "6033" "6034" "6035" "6036" "6037" "6038" "6039" "603A" "6069" "606A" "606B" "606C")))
+(ac_ch '(7228.81000 3590.22000 0.0) '(7092.48000 3585.50000 0.0))
+(ac_txt 7092.7355 3587.6326
+ "06")
+(ac_txt 7105.0465 3586.3698
+ "{\\fArial|b0|i0|c178|p34;\\U+062F\\U+064A\\U+0633\\U+0645\\U+0628\\U+0631 2026}")
+(ac_txt 7120.0713 3586.6844
+ "-")
+(ac_txt 7104.9918 3589.1117
+ "{\\fArial|b0|i0|c178|p34;\\U+062A\\U+0643\\U+064A\\U+064A\\U+0641}")
+(ac_txt 7120.7194 3589.2598
+ "-")
+(ac_txt 7112.6092 3586.5912
+ "{\\fArial|b0|i0|c178|p34;\\U+0627\\U+0644\\U+062F\\U+0648\\U+0631 \\U+0627\\U+0644\\U+0623\\U+0631\\U+0636\\U+064A}")
+(ac_txt 7114.4120 3589.2598
+ "-")
+(setq ac_h nil)
+(setq ac_h (append ac_h '("9267" "9268" "9269" "926A" "926B" "926C" "926D" "926E" "926F" "9270" "9271" "9272" "9273" "9274" "9275" "9276" "9277" "9278" "9279" "927A" "927E" "9291" "9292" "9293")))
+(setq ac_h (append ac_h '("9294" "9393" "9394")))
+(ac_ch '(7119.75000 3812.75000 0.0) '(7120.07000 3606.67000 0.0))
+(ac_sc '(7120.07000 3606.67000 0.0) 0.353505)
+(setq ac_h nil)
+(setq ac_h (append ac_h '("921E" "921F" "9220" "9221" "9222" "9223" "9224" "9225" "9226" "9227" "9228" "9229" "922A" "922B" "922C" "922D" "922E" "922F" "9230" "9231" "9232" "9233" "9234" "9235")))
+(setq ac_h (append ac_h '("9236" "9237" "9238" "9239" "923A" "923B" "923C" "923D" "923E" "923F" "9240" "9241" "9242" "9243" "9244" "9245" "9246" "9247" "9248" "9249" "924A" "924B" "924C" "924D")))
+(setq ac_h (append ac_h '("924E" "924F" "9250" "9251" "9252" "9253" "9254" "9255" "9256" "9257" "9258" "9259" "925A" "925B" "925C" "925D" "925E" "925F" "9260" "9261" "9262" "9263" "9264" "9265")))
+(setq ac_h (append ac_h '("9266" "927B" "927C" "927D" "927F" "9280" "9281" "9282" "9283" "9284" "9285" "9286" "9287" "9288" "9289" "928A" "928B" "928E" "928F" "9290" "9295" "9296" "9297" "9298")))
+(setq ac_h (append ac_h '("929A" "929B" "929D" "929E" "929F" "92A0" "92A1" "92A2" "92A3" "92A4" "92A5" "92A6" "92A9" "92AA" "92AB" "92AC" "92AD" "92B0" "92B1" "92B2" "92B3" "92B4" "92B7" "92B8")))
+(setq ac_h (append ac_h '("92B9" "92BA" "92BB" "92BE" "92BF" "92C0" "92C1" "92C2" "92C5" "92C6" "92C7" "92C8" "92C9" "92CC" "92CD" "92CE" "92D1" "92D2" "92D3" "92D4" "92D5" "92D8" "92D9" "92DA")))
+(setq ac_h (append ac_h '("92DB" "92DC" "92DF" "92E0" "92E1" "92E2" "92E3" "92E6" "92E7" "92E8" "92E9" "92EA" "92ED" "92EE" "92EF" "92F0" "92F1" "92F4" "92F5" "92F6" "92F7" "92F8" "92FB" "92FC")))
+(setq ac_h (append ac_h '("92FD" "92FE" "92FF" "9300" "9303" "9304" "9305" "9306" "9307" "9308" "930B" "930C" "930D" "930E" "930F" "9312" "9313" "9314" "9315" "9316" "9317" "931A" "931B" "931C")))
+(setq ac_h (append ac_h '("931D" "931E" "9321" "9322" "9323" "9324" "9325" "9328" "9329" "932C" "932D" "932E" "932F" "9330" "9331" "9332" "9333" "9334" "9335" "9336" "9337" "9338" "9339" "933A")))
+(setq ac_h (append ac_h '("933B" "933C" "933D" "933E" "933F" "9340" "9341" "9342" "9343" "9344" "9345" "9346" "9347" "9348" "9349" "934A" "934B" "934C" "934D" "934E" "934F" "9350" "9351" "9352")))
+(setq ac_h (append ac_h '("9395" "9396" "9397" "9398" "9399" "939A" "939B" "939C" "939D" "939E" "939F" "93A0" "9488" "9489" "948A" "948B")))
+(ac_ch '(7119.75000 3812.75000 0.0) '(7120.07000 3606.67000 0.0))
+(ac_sc '(7120.07000 3606.67000 0.0) 0.353505)
+(ac_lay "AC-GRAY" 8)
+(defun ac_fix (d nn / q r)
+ (foreach q d
+  (cond
+   ((member (car q) '(-1 5 330 360 102 62 420 430 440)))
+   ((= (car q) 8) (setq r (cons '(62 . 256) (cons (cons 8 ac_gl) r))))
+   ((and nn (= (car q) 2)) (setq r (cons (cons 2 nn) r)))
+   (T (setq r (cons q r)))))
+ (reverse r))
+(defun ac_gn (n) (strcat "GR_" (if (= (substr n 1 1) "*") (strcat "A" (substr n 2)) n)))
+(defun ac_clo (n / nn h e d)
+ (setq nn (ac_gn n))
+ (if (not (tblsearch "BLOCK" nn))
+  (progn
+   (setq h (tblsearch "BLOCK" n) e (cdr (assoc -2 h)))
+   (while e
+    (setq d (entget e))
+    (if (= (cdr (assoc 0 d)) "INSERT") (ac_clo (cdr (assoc 2 d))))
+    (setq e (entnext e)))
+   (entmake (list '(0 . "BLOCK") (cons 2 nn) '(70 . 0) (assoc 10 h)))
+   (setq e (cdr (assoc -2 h)))
+   (while e
+    (setq d (entget e))
+    (entmake (ac_fix d (if (= (cdr (assoc 0 d)) "INSERT") (ac_gn (cdr (assoc 2 d))))))
+    (setq e (entnext e)))
+   (entmake '((0 . "ENDBLK") (8 . "0")))))
+ nn)
+(defun ac_gray (e / d)
+ (setq d (entget e))
+ (if (= (cdr (assoc 0 d)) "INSERT") (setq d (subst (cons 2 (ac_clo (cdr (assoc 2 d)))) (assoc 2 d) d)))
+ (setq d (subst (cons 8 ac_gl) (assoc 8 d) d))
+ (if (assoc 62 d) (setq d (subst '(62 . 256) (assoc 62 d) d)))
+ (entmod d))
+(setq ac_gl "AC-GRAY")
+(foreach ac_e ac_l (ac_gray ac_e))
+(setq ac_h nil)
+(setq ac_h (append ac_h '("6354" "6355" "6356" "6357" "6358" "6359" "635A" "635C" "635D" "635E" "6360" "6361" "6362" "6364" "6365" "636A")))
+(ac_ch '(7270.50000 3620.90000 0.0) '(7134.17000 3616.18000 0.0))
+(ac_i "AC-INDOOR" 8 (ac_bn "6317") 8644.532848 -3.067229
+ 1.57079633 1.00000000 1.00000000)
+(ac_i "AC-OUTDOOR" 256 (ac_bn "631C") 7927.992958 5738.362985
+ 1.57079633 -0.51818477 0.51818477)
+(ac_i "AC-INDOOR" 8 (ac_bn "6317") 5594.087039 7212.407229
+ 4.71238898 1.00000000 1.00000000)
+(ac_i "AC-OUTDOOR" 256 (ac_bn "631C") 6310.626930 1470.977015
+ 4.71238898 -0.51818477 0.51818477)
+(ac_i "AC-INDOOR" 6 (ac_bn "6321") 6992.391585 3588.437971
+ 3.14159265 1.00000000 1.00000000)
+(ac_i "AC-OUTDOOR" 256 (ac_bn "631C") 9248.742985 2796.841432
+ 0.00000000 -0.51818477 0.51818477)
+(ac_i "AC-INDOOR" 6 (ac_bn "6321") 7002.921585 3590.137971
+ 3.14159265 1.00000000 1.00000000)
+(ac_i "AC-OUTDOOR" 256 (ac_bn "631C") 9259.272985 2798.541432
+ 0.00000000 -0.51818477 0.51818477)
+(ac_t "AC-TEXT" 7117.6000 3603.5700 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0635\\U+0627\\U+0644\\U+0629}")
+(ac_t "AC-TEXT" 7123.3600 3605.4470 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+062F\\U+062E\\U+0644}")
+(ac_t "AC-TEXT" 7116.4100 3608.9740 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0637\\U+0639\\U+0627\\U+0645}")
+(ac_t "AC-TEXT" 7120.1100 3610.1470 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+0637\\U+0628\\U+062E}")
+(ac_t "AC-TEXT" 7122.7350 3610.3970 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062D\\U+0645\\U+0627\\U+0645 \\U+062E\\U+062F\\U+0645\\U+0629}")
+(ac_t "AC-TEXT" 7124.5600 3611.8970 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062D\\U+0645\\U+0627\\U+0645}")
+(ac_t "AC-TEXT" 7126.7850 3610.7990 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0646\\U+0648\\U+0645}")
+(ac_t "AC-TEXT" 7126.7850 3608.7990 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+062E\\U+0632\\U+0646}")
+(ac_t "AC-TEXT" 7124.5600 3609.3200 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+0645\\U+0631}")
+(ac_t "AC-TEXT" 7126.6600 3606.6700 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+062F\\U+0631\\U+062C}")
+(ac_t "AC-TEXT" 7126.6600 3602.8200 0.2000
+ "{\\fArial|b0|i0|c178|p34;\\U+0643\\U+0631\\U+0627\\U+062C}")
+(ac_t "AC-TEXT" 7139.7400 3615.1800 0.2400
+ "{\\fArial|b0|i0|c178|p34;\\U+0645\\U+0644\\U+0627\\U+062D\\U+0638\\U+0627\\U+062A}")
+(ac_t "AC-TEXT" 7139.7400 3614.6800 0.2000
+ (strcat "{\\fArial|b0|i0|c178|p34;\\U+0627\\U+0644\\U+0642\\U+062F\\U+0631\\U+0627\\U+062A \\U+0645\\U+0642\\U+062A\\U+0631\\U+062D\\U+0629 \\U+062D\\U+0633\\U+0628 \\U+0645"
+ "\\U+0633\\U+0627\\U+062D\\U+0629 \\U+0627\\U+0644\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0648\\U+062A\\U+0639\\U+062A\\U+0645\\U+062F \\U+0642\\U+0628\\U+0644 \\U+0627"
+ "\\U+0644\\U+062A\\U+0646\\U+0641\\U+064A\\U+0630}"))
+(ac_t "AC-TEXT" 7139.7400 3614.1800 0.2000
+ (strcat "{\\fArial|b0|i0|c178|p34;\\U+0627\\U+0644\\U+0648\\U+062D\\U+062F\\U+0629 \\U+0627\\U+0644\\U+062E\\U+0627\\U+0631\\U+062C\\U+064A\\U+0629 \\U+062A\\U+062B\\U+0628"
+ "\\U+062A \\U+0639\\U+0644\\U+0649 \\U+0627\\U+0644\\U+0648\\U+0627\\U+062C\\U+0647\\U+0629 \\U+062E\\U+0644\\U+0641 \\U+0627\\U+0644\\U+0648\\U+062D\\U+062F\\U+0629 "
+ "\\U+0627\\U+0644\\U+062F\\U+0627\\U+062E\\U+0644\\U+064A\\U+0629}"))
+(ac_t "AC-TEXT" 7139.7400 3613.6800 0.2000
+ (strcat "{\\fArial|b0|i0|c178|p34;\\U+062A\\U+0635\\U+0631\\U+064A\\U+0641 \\U+0645\\U+064A\\U+0627\\U+0647 \\U+0627\\U+0644\\U+0645\\U+0643\\U+064A\\U+0641 \\U+0625\\U+0644"
+ "\\U+0649 \\U+0623\\U+0642\\U+0631\\U+0628 \\U+0635\\U+0641\\U+0627\\U+064A\\U+0629 \\U+0623\\U+0648 \\U+0646\\U+0627\\U+0632\\U+0644}"))
+(ac_t "AC-TEXT" 7139.7400 3613.1800 0.2000
+ (strcat "{\\fArial|b0|i0|c178|p34;\\U+0627\\U+0644\\U+0635\\U+0627\\U+0644\\U+0629 42 \\U+06452 \\U+062A\\U+0642\\U+0631\\U+064A\\U+0628\\U+0627\\U+064B - \\U+0648\\U+062D"
+ "\\U+062F\\U+062A\\U+0627\\U+0646 1.5 \\U+0637\\U+0646}"))
+(ac_t "AC-TEXT" 7139.7400 3612.6800 0.2000
+ (strcat "{\\fArial|b0|i0|c178|p34;\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0627\\U+0644\\U+0637\\U+0639\\U+0627\\U+0645 \\U+0648\\U+063A\\U+0631\\U+0641\\U+0629 \\U+0627\\U+0644"
+ "\\U+0646\\U+0648\\U+0645 - \\U+0648\\U+062D\\U+062F\\U+0629 1 \\U+0637\\U+0646 \\U+0644\\U+0643\\U+0644 \\U+0645\\U+0646\\U+0647\\U+0645\\U+0627}"))
+(if ac_ds (command "_.-DIMSTYLE" "_R" ac_ds))
+(setvar "OSMODE" ac_os)
+(setvar "COPYMODE" ac_cm)
+(setvar "DIMASSOC" ac_at)
+(setvar "CLAYER" ac_cl)
+(setvar "PICKSTYLE" ac_ps)
+(command "_.UNDO" "_END")
+(setvar "CMDECHO" ac_ce)
+(command "_.ZOOM" "_W" '(7092.48 3585.50) '(7144.67 3622.40))
+(princ (strcat "\nSHEET DONE - missing items: " (itoa ac_miss)))
