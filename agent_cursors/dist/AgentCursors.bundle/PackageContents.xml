@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application" Name="AgentCursors" AppVersion="1.0.0" Description="Coloured, numbered agent arrows that follow the mouse while you work" ProductCode="{52879E1D-8D48-4EC6-88E9-FFA11D51CAC6}" UpgradeCode="{F1E0E07B-0731-4A0B-A22D-7F44B7CB7435}">
+  <CompanyDetails Name="AgentCursors" />
+  <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+  <Components Description="AgentCursors">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+    <ComponentEntry AppName="AgentCursors" ModuleName="./Contents/AgentCursors.dll" AppDescription="Agent arrows that follow the mouse" LoadOnAutoCADStartup="True" />
+  </Components>
+</ApplicationPackage>
