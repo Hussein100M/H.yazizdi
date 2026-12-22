@@ -24,6 +24,8 @@ namespace AgentCursors
     {
         public static readonly short[] Palette = { 1, 30, 2, 92, 3, 4, 140, 150, 6, 210, 40, 130, 11, 52, 172, 230, 62, 112, 20, 190, 50, 100, 160, 240 };
         public readonly List<Agent> Agents = new List<Agent>();
+        /// <summary>Where the lead arrow sits relative to the mouse, in pixels along screen right / screen "up" axis.</summary>
+        public double LeadDx = 14, LeadDy = -10;
         readonly Random rnd;
         double nextShuffle;
         int nextJob;
@@ -95,7 +97,7 @@ namespace AgentCursors
                 double tx, ty, rate = a.Rate;
                 if (a.Number == 1)
                 {   // the lead sits just beside the real cursor
-                    tx = cx + (14 * ux - 10 * vx) * px; ty = cy + (14 * uy - 10 * vy) * px;
+                    tx = cx + (LeadDx * ux + LeadDy * vx) * px; ty = cy + (LeadDx * uy + LeadDy * vy) * px;
                 }
                 else if (a.HasJob)
                 {
