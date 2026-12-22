@@ -32,10 +32,18 @@ def frame_parts(b, strip, pad=.45):
         elif t in ('كهرباء', 'صرف صحي', 'تنفيذي', 'تكييف', 'معماري', 'تفاصيل'): T['type'] = p
     return H, T
 
+PLAIN = True   # user: frames without names, titles or logo
+
+def plain_parts(H):
+    """Only the frame's border and empty title cells: no text, no logo block, no name underlines."""
+    return [h for h in H if D0.H[h]['type'] not in ('TEXT', 'MTEXT', 'INSERT', 'ATTRIB', 'ATTDEF') and D0.H[h]['layer'] != 'خط مفتاح']
+
 def put_frame(s, k, num=None, typ=None, ref=None, shift=None, strip=None, pad=.45):
     """Copy the reference frame + title strip of sheet kind k into the new slot and fill it."""
     b = ref or REF[k]; strip = strip or (7.54 if k == 'te' else 5.38)
     H, T = frame_parts(b, strip, pad); dx, dy = shift or (DX, DY)
+    if PLAIN:
+        H = plain_parts(H); s.copy(H, (b[0], b[1]), (b[0]+dx, b[1]+dy)); return H
     s.copy(H, (b[0], b[1]), (b[0]+dx, b[1]+dy))
     val = dict(num=num or NUM[k], type=typ or TYPE[k], date='ديسمبر 2026', owner='-', project='-', place='-', floor='الدور الأرضي')
     for key, (x, y) in T.items():
