@@ -68,6 +68,7 @@ Write `research/FINAL.md`: the luxury guide (adopted rules by slot with their be
 ## State (keep current)
 
 - Started 2026-11-24 · ends 2026-12-24 · weekly on Thursdays from 2026-12-03.
+- **Ended 2026-12-24.** Final report in `research/FINAL.md`; the daily scheduled task is disabled (kept, not deleted).
 - Session branch: `claude/dreamy-edison-65hokr`.
 - Daily scheduled task: "Render research daily", id `trig_0137nj9PWstEXw1MJxsYZFv4`, `CRON_TZ=Asia/Riyadh 40 6 * * *`, fires into session `session_01DWRF5jWYqNQaGWtcYjaHJL`. The owner asked for 7:00; 06:40 keeps it off the busy top of the hour.
 - OpenArt: reconnected on 2026-11-23 to the owner's paid account (Starter, 1411 credits). The connector reloaded inside this same session, so the scheduled task stays here. Tests go in project "احلام الشرق" (`x6v3Oftgh079X5YV5p0e`), folder "احلام الشرق" (`jYhSsB4mq00Azn7ebBva`).
